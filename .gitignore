@@ -2,4 +2,4 @@
 .DS_Store
 
 # Handboeken en cursussen (auteursrecht) niet in deze repo
-Goniometrie/*.pdf
+*.pdf
