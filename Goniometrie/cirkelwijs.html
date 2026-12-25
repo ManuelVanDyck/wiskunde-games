@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cirkelwijs — goniometrische getallen op de goniometrische cirkel</title>
+<style>
+  :root { --rood:#e53013; --groen:#4c8077; --oranje:#f7931e; --creme:#fee4cc; --ink:#1f2937; --mute:#6b7280; --lijn:#e5e7eb; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:#f8fafc; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 12px 14px 20px; }
+  h1 { font-size: 1.6rem; margin: 6px 0 2px; letter-spacing:-0.01em; }
+  h1 span { color:var(--rood); }
+  .sub { color:var(--mute); font-size:.95rem; margin:0 0 12px; }
+  .btn { font:inherit; font-weight:700; border:0; border-radius:12px; padding:10px 18px; cursor:pointer; background:var(--rood); color:#fff; }
+  .btn.sec { background:#fff; color:var(--ink); border:1.5px solid var(--lijn); font-weight:600; }
+  .card { background:#fff; border:1px solid var(--lijn); border-radius:16px; padding:12px 14px; }
+  /* startscherm */
+  .levels { display:grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap:10px; margin-bottom:12px; }
+  .lvl { text-align:left; font:inherit; color:inherit; background:#fff; border:1.5px solid var(--lijn); border-radius:16px; padding:12px 14px; display:flex; gap:12px; align-items:flex-start; transition: transform .12s, border-color .12s; }
+  button.lvl { cursor:pointer; }
+  button.lvl:hover { transform: translateY(-2px); border-color:var(--rood); }
+  .lvl.locked { opacity:.55; }
+  .lvl .n { width:34px; height:34px; border-radius:50%; background:var(--creme); color:var(--rood); font-weight:800; display:grid; place-items:center; flex:none; }
+  .lvl b { display:block; font-size:1rem; }
+  .lvl small { color:var(--mute); display:block; line-height:1.35; margin-top:2px; }
+  .lvl .best { color:var(--groen); font-weight:700; font-size:.85rem; margin-top:4px; display:block; }
+  .setting { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .switch { display:inline-flex; border:1.5px solid var(--lijn); border-radius:10px; overflow:hidden; }
+  .switch button { font:inherit; font-weight:600; padding:6px 14px; border:0; background:#fff; color:var(--mute); cursor:pointer; }
+  .switch button.on { background:var(--groen); color:#fff; }
+  /* speelscherm */
+  .top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; flex-wrap:wrap; }
+  .top .name { font-weight:700; }
+  .top .name small { color:var(--mute); font-weight:500; margin-left:8px; }
+  .grid { display:grid; grid-template-columns: 1fr; gap:8px; }
+  .stage { background:#fff; border:1px solid var(--lijn); border-radius:16px; padding:4px; }
+  .q { background:var(--creme); border-radius:14px; padding:12px 14px; font-size:1.02rem; line-height:1.4; }
+  .q b { font-size:1.35rem; }
+  .q .h { display:block; font-size:.86rem; color:var(--mute); margin-top:3px; }
+  .fr { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; line-height:1.05; font-size:.78em; margin:0 3px; }
+  .fr i { font-style:normal; padding:0 4px; }
+  .fr i:first-child { border-bottom:1.5px solid currentColor; }
+  .tbar { height:5px; border-radius:3px; background:#e5e7eb; overflow:hidden; margin-top:8px; display:none; }
+  .tbar i { display:block; height:100%; width:100%; background:var(--oranje); }
+  svg { width:100%; height:auto; max-height: max(280px, calc(100vh - 370px)); display:block; touch-action: manipulation; user-select:none; -webkit-user-select:none; cursor:crosshair; }
+  body.l4 svg { max-height: max(220px, calc(100vh - 515px)); }
+  @media (min-width: 860px) {
+    .wrap { max-width: 940px; }
+    .grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; align-items: center; }
+    svg, body.l4 svg { max-height: calc(100vh - 210px); }
+  }
+  .stats { display:flex; gap:16px; font-size:.9rem; color:var(--mute); margin:8px 2px 0; }
+  .stats b { color:var(--ink); font-size:1.05rem; }
+  .fb { min-height: 76px; border-radius:14px; padding:10px 14px; margin-top:8px; font-size:.96rem; line-height:1.45; border:1.5px solid var(--lijn); background:#fff; }
+  .fb.ok { background:#ecfdf5; border-color:#a7f3d0; }
+  .fb.near { background:#fff7ed; border-color:#fed7aa; }
+  .fb.bad { background:#fef2f2; border-color:#fecaca; }
+  .fb .why { color:#374151; margin-top:5px; }
+  .next { display:none; margin:10px 0 0; }
+  .next.show { display:inline-block; }
+  .legend { display:flex; gap:14px; font-size:.82rem; color:var(--mute); margin-top:10px; flex-wrap:wrap; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:middle; }
+  .opts { display:grid; gap:7px; margin-top:8px; }
+  .opt { display:flex; align-items:center; gap:10px; text-align:left; padding:7px 12px; border-radius:10px; border:1.5px solid var(--lijn); background:#fff; font:inherit; font-size:.95rem; color:var(--ink); cursor:pointer; }
+  .opt:hover, .opt:focus-visible { border-color:var(--accent, #b45309); background:#f8fafc; outline:none; }
+  .opt .k { flex:none; width:24px; height:24px; border-radius:50%; background:#eef2ff; color:#3730a3; font-weight:700; font-size:.8rem; display:grid; place-items:center; }
+  .opt small { color:var(--mute); margin-left:8px; }
+  /* eindscherm */
+  .end h2 { margin:0 0 4px; font-size:1.25rem; }
+  .score { font-size:2.4rem; font-weight:800; color:var(--rood); line-height:1.1; }
+  .score small { font-size:1rem; color:var(--mute); font-weight:500; }
+  .dots { display:flex; gap:6px; flex-wrap:wrap; margin:12px 0; }
+  .dots span { width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-size:.8rem; font-weight:700; background:#e5e7eb; color:var(--mute); }
+  .dots span.ok { background:#d1fae5; color:#065f46; }
+  .dots span.near { background:#ffedd5; color:#9a3412; }
+  .miss { margin:0 0 14px; padding-left:18px; font-size:.92rem; line-height:1.5; }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="s-start">
+    <h1>Cirkel<span>wijs</span></h1>
+    <p class="sub">Goniometrische getallen op de goniometrische cirkel · 4e jaar</p>
+    <div class="card" style="margin-bottom:12px">Elk antwoord geef je met een <b>tik op de cirkel</b>. Na elke tik zie je de tekening met de uitleg. Een ronde telt 10 vragen; hoe dichter bij de juiste plaats, hoe meer punten.</div>
+    <div class="levels" id="levels"></div>
+    <div class="card setting"><span>Tijdsklok (15 seconden per vraag)</span><span class="switch"><button id="t-uit">Uit</button><button id="t-aan">Aan</button></span></div>
+  </section>
+
+  <section id="s-play" class="hidden">
+    <div class="top"><span class="name" id="pname"></span><button class="btn sec" id="stop">Stop</button></div>
+    <div class="grid">
+      <div class="stage"><svg id="c" viewBox="-180 -180 360 360" aria-label="Goniometrische cirkel"></svg></div>
+      <div class="side">
+        <div class="q" id="q"></div>
+        <div class="tbar" id="tbar"><i></i></div>
+        <div class="stats"><span>Vraag <b id="idx">1</b>/10</span><span>Score <b id="score">0</b></span><span>Reeks <b id="streak">0</b></span></div>
+        <div class="fb" id="fb"></div>
+        <button class="btn next" id="next">Volgende</button>
+        <div class="legend" id="legend"><span><i style="background:#e53013"></i>cos = x</span><span><i style="background:#4c8077"></i>sin = y</span><span><i style="background:#f7931e"></i>beeldpunt M</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-end" class="hidden end">
+    <h2 id="etitle"></h2>
+    <div class="score"><span id="escore"></span><small> / 100</small></div>
+    <div class="dots" id="edots"></div>
+    <p class="sub" id="enote"></p>
+    <ul class="miss" id="emiss"></ul>
+    <div class="actions"><button class="btn" id="again">Opnieuw</button><button class="btn sec" id="tolevels">Andere level</button></div>
+  </section>
+</div>
+
+<script>
+'use strict';
+// ---------- basis ----------
+const R = 110, TOL = 7, NEAR = 15, NQ = 10, TSEC = 15, EPS = 0.14 * R, EXT = 0.15 * R;
+const rad = a => a * Math.PI / 180;
+const P = (a, r = R) => [r * Math.cos(rad(a)), -r * Math.sin(rad(a))];
+const norm = a => ((a % 360) + 360) % 360;
+const hoofd = a => { const r = norm(a); return r > 180 ? r - 360 : r; };
+const quadrant = a => { const r = norm(a); return r < 90 ? 1 : r < 180 ? 2 : r < 270 ? 3 : 4; };
+const QUAD = ['I', 'II', 'III', 'IV'];
+const angDiff = (a, b) => { const d = Math.abs(norm(a) - norm(b)); return Math.min(d, 360 - d); };
+const tapAngle = (x, y) => Math.atan2(-y, x) * 180 / Math.PI;
+const fmt = v => v.toFixed(2).replace('.', ',').replace('-', '−');
+const deg = v => String(v).replace('-', '−') + '°';
+const shuffle = arr => arr.slice().sort(() => Math.random() - 0.5);
+const rnd = arr => arr[Math.floor(Math.random() * arr.length)];
+const sampleDistinct = (pool, n) => shuffle(Array.from(new Set(pool))).slice(0, n);
+const store = {
+  get(k) { try { return localStorage.getItem('cirkelwijs-' + k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem('cirkelwijs-' + k, v); } catch (e) {} },
+};
+const $ = id => document.getElementById(id);
+
+// ---------- bijzondere hoeken en hun goniometrische getallen ----------
+const SPECIAL = []; for (let a = 0; a < 360; a += 15) if (a % 30 === 0 || a % 45 === 0) SPECIAL.push(a);
+const ARB = []; for (let a = 5; a < 360; a += 5) if (!SPECIAL.includes(a)) ARB.push(a);
+const ANCH = [0, 30, 45, 60, 90];
+const SQ2 = Math.SQRT2 / 2, SQ3 = Math.sqrt(3) / 2;
+function fracParts(v) {   // herken 1/2, √2/2 en √3/2 met teken
+  const c = [[0.5, '1', '2'], [SQ2, '√2', '2'], [SQ3, '√3', '2']];
+  for (const [w, n, d] of c) { if (Math.abs(v - w) < 1e-9) return ['', n, d]; if (Math.abs(v + w) < 1e-9) return ['−', n, d]; }
+  return null;
+}
+const fracHTML = v => { const p = fracParts(v); return p ? `${p[0]}<span class="fr"><i>${p[1]}</i><i>${p[2]}</i></span>` : fmt(v); };
+const plain = v => { const p = fracParts(v); return p ? p[0] + p[1] + '/' + p[2] : fmt(v); };
+const valStr = (fn, a) => { const v = fn === 'sin' ? Math.sin(rad(a)) : Math.cos(rad(a)); return fmt(v) + (fracParts(v) ? ' (' + plain(v) + ')' : ''); };
+function anchor(r) {   // "20° ligt tussen 0° en 30°" voor niet-bijzondere hoeken
+  if (ANCH.includes(r)) return '';
+  for (let i = 0; i < ANCH.length - 1; i++) if (r > ANCH[i] && r < ANCH[i + 1]) return `${r}° ligt tussen ${ANCH[i]}° en ${ANCH[i + 1]}°`;
+  return '';
+}
+
+// ---------- tekening ----------
+const svg = $('c'), qEl = $('q'), fbEl = $('fb'), nextBtn = $('next');
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
+function txt(x, y, s, attrs, parent) { const t = el('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': 11, fill: '#6b7280', ...attrs }, parent); t.textContent = s; return t; }
+(function staticDraw() {
+  for (let a = 0; a < 360; a += 15) {
+    const len = a % 90 === 0 ? 9 : a % 30 === 0 ? 6 : 3.5;
+    const [x1, y1] = P(a, R), [x2, y2] = P(a, R - len);
+    el('line', { x1, y1, x2, y2, stroke: '#9ca3af', 'stroke-width': a % 30 === 0 ? 1.5 : 1 });
+  }
+  el('line', { x1: -1.5 * R, y1: 0, x2: 1.5 * R, y2: 0, stroke: '#374151', 'stroke-width': 1.5 });
+  el('line', { x1: 0, y1: 1.5 * R, x2: 0, y2: -1.5 * R, stroke: '#374151', 'stroke-width': 1.5 });
+  el('circle', { cx: 0, cy: 0, r: R, fill: 'none', stroke: '#374151', 'stroke-width': 2.2 });
+  txt(1.5 * R - 2, 12, 'x', { 'font-style': 'italic', fill: '#374151' });
+  txt(10, -1.5 * R + 10, 'y', { 'font-style': 'italic', fill: '#374151' });
+  const ux = txt(R + 11, 11.5, '1', { fill: '#374151' }); ux.setAttribute('class', 'ux');
+  const xm1 = txt(-R - 12, 11.5, '−1', { fill: '#374151' }); xm1.setAttribute('class', 'ql'); xm1.dataset.q = 'x-1';
+  const uy1 = txt(-9, -R - 8, '1', { fill: '#374151' }), uy2 = txt(-11, R + 10, '−1', { fill: '#374151' });
+  uy1.setAttribute('class', 'ql'); uy1.dataset.q = 'y1'; uy2.setAttribute('class', 'ql'); uy2.dataset.q = 'y-1';
+  const o = txt(-10, -9, 'O', { fill: '#374151' }); o.setAttribute('class', 'ql'); o.dataset.q = 'O';
+  [['I', 45], ['II', 135], ['III', 225], ['IV', 315]].forEach(([s, a]) => { const t = txt(...P(a, 0.48 * R), s, { 'font-size': 13, 'font-weight': 700, fill: '#9ca3af' }); t.setAttribute('class', 'ql'); t.dataset.q = s; });
+})();
+const L = {}; ['sym', 'arc', 'proj', 'radius', 'tap', 'pts'].forEach(k => L[k] = el('g', {}));
+let avoidLines = [];   // lijnen (SVG-coördinaten) waar geen label doorheen mag lopen
+const staticLines = [[-1.5 * R, 0, 1.5 * R, 0], [0, -1.5 * R, 0, 1.5 * R]];
+const clearLayers = () => { for (const k in L) L[k].replaceChildren(); avoidLines = []; svg.querySelectorAll('.ql').forEach(t => { t.style.display = ''; }); };
+
+function collides(r, boxes, m = 2) { return boxes.some(b => Math.min(r.right, b.right) + m > Math.max(r.left, b.left) && Math.min(r.bottom, b.bottom) + m > Math.max(r.top, b.top)); }
+// Tekst op de eerste kandidaatplaats zetten die niet botst met bestaande labels, assen/lijnen of de rand;
+// als geen enkele plaats volledig vrij is, de eerste plaats zonder labelbotsing.
+function toScreenSegs() { const m = svg.getScreenCTM(); return staticLines.concat(avoidLines).map(([x1, y1, x2, y2]) => { const a = new DOMPoint(x1, y1).matrixTransform(m), b = new DOMPoint(x2, y2).matrixTransform(m); return [a.x, a.y, b.x, b.y]; }); }
+function segHitsRect([x1, y1, x2, y2], r, pad = 1.5) { const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 3)); for (let i = 0; i <= n; i++) { const x = x1 + (x2 - x1) * i / n, y = y1 + (y2 - y1) * i / n; if (x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad) return true; } return false; }
+function hideCrossed() {   // kwadrant- en oorspronglabels verbergen waar een getekende lijn doorheen loopt
+  const segs = toScreenSegs().slice(staticLines.length);
+  svg.querySelectorAll('.ql').forEach(t => { const r = t.getBoundingClientRect(); if (r.width && segs.some(s => segHitsRect(s, r, 1.5))) t.style.display = 'none'; });
+}
+function placeText(cands, s, attrs, parent) {
+  const t = txt(cands[0][0], cands[0][1], s, attrs, parent);
+  const segs = toScreenSegs(), crosses = r => segs.some(g => segHitsRect(g, r));
+  const boxes = [...svg.querySelectorAll('text')].filter(o => o !== t).map(o => o.getBoundingClientRect());
+  const sb = svg.getBoundingClientRect();
+  let fallback = null;
+  for (const [x, y, an] of cands) {
+    t.setAttribute('x', x); t.setAttribute('y', y); t.setAttribute('text-anchor', an || 'middle');
+    const r = t.getBoundingClientRect();
+    if (r.left < sb.left || r.right > sb.right || r.top < sb.top || r.bottom > sb.bottom) continue;
+    if (!collides(r, boxes)) { if (!crosses(r)) return t; if (!fallback) fallback = [x, y, an]; }
+  }
+  if (fallback) { t.setAttribute('x', fallback[0]); t.setAttribute('y', fallback[1]); t.setAttribute('text-anchor', fallback[2] || 'middle'); }
+  return t;
+}
+function drawPoint(a, color, label, radialFirst) {
+  const [x, y] = P(a);
+  el('circle', { cx: x, cy: y, r: 6.5, fill: color, stroke: '#fff', 'stroke-width': 1.5 }, L.pts);
+  return pointLabel(a, color, label, radialFirst);
+}
+function pointLabel(a, color, label, radialFirst) {
+  const [x, y] = P(a), s = Math.sin(rad(a)), c = Math.cos(rad(a)), [rx, ry] = P(a, 1.14 * R);
+  const perp = [[x - 16 * s, y - 16 * c], [x + 16 * s, y + 16 * c], [x - 22 * s, y - 22 * c]], radial = [[rx, ry]];
+  return placeText(radialFirst ? radial.concat(perp) : perp.slice(0, 1).concat(radial, perp.slice(1)), label, { 'font-size': 13, 'font-weight': 700, fill: color }, L.pts);
+}
+function drawProj(a, labels, hi) {
+  const [px, py] = P(a), s = Math.sin(rad(a)), c = Math.cos(rad(a)), w = f => (f === hi ? 7.5 : 5);
+  el('line', { x1: 0, y1: 0, x2: px, y2: 0, stroke: '#e53013', 'stroke-width': w('cos'), 'stroke-linecap': 'round' }, L.proj);
+  el('line', { x1: px, y1: 0, x2: px, y2: py, stroke: '#4c8077', 'stroke-width': w('sin'), 'stroke-linecap': 'round' }, L.proj);
+  const both = labels === true;
+  if ((both || labels === 'sin') && Math.abs(s) >= 0.05) {
+    const push = py < 0 ? -9 : 9, side = px >= 0 ? [[7, 'start'], [-7, 'end']] : [[-7, 'end'], [7, 'start']], cands = [];
+    for (const dy of [0, push, -push, 2 * push, -3 * push, 3 * push]) for (const [dx, an] of side) cands.push([px + dx, py / 2 + dy, an]);
+    placeText(cands, 'sin = ' + fmt(s), { fill: '#4c8077', 'font-weight': 700 }, L.proj);
+  }
+  if ((both || labels === 'cos') && Math.abs(c) >= 0.05) {
+    const sx = px >= 0 ? 1 : -1, mid = px / 2 + 8 * sx, cands = [[mid, 15], [mid, -15]];
+    for (const dy of [15, -15, 27, -27]) cands.push([5 * sx, dy, sx > 0 ? 'start' : 'end'], [px + 7 * sx, dy, sx > 0 ? 'start' : 'end']);
+    cands.push([mid, 24], [mid, -24]);
+    placeText(cands, 'cos = ' + fmt(c), { fill: '#e53013', 'font-weight': 700 }, L.proj);
+  }
+}
+function arcPts(a) {
+  const step = a >= 0 ? 3 : -3, pts = [];
+  for (let t = 0; step > 0 ? t <= a + 1e-9 : t >= a - 1e-9; t += step) pts.push(P(t, 0.3 * R + 0.075 * R * Math.floor(Math.abs(t) / 360)));
+  return pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
+}
+function animateArc(to) {
+  const dur = 500 + 140 * Math.abs(to) / 360, t0 = performance.now();
+  const arc = el('polyline', { fill: 'none', stroke: '#f7931e', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, L.arc);
+  function frame(now) {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 2), a = to * e;
+    arc.setAttribute('points', arcPts(a));
+    L.radius.replaceChildren(el('line', { x1: 0, y1: 0, x2: P(a)[0], y2: P(a)[1], stroke: '#374151', 'stroke-width': 1.8 }, L.radius));
+    if (p < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+function hideQ(...qs) { svg.querySelectorAll('.ql').forEach(t => { if (qs.includes(t.dataset.q)) t.style.display = 'none'; }); }
+function drawSym(rel, alpha, lbl = true, hi, far = false) {
+  const b = rel.beta(alpha), [px, py] = P(alpha), [qx, qy] = P(b);
+  const dash = { stroke: '#6b7280', 'stroke-width': 1.3, 'stroke-dasharray': '5 4' }, guide = { ...dash, stroke: '#4c8077' };
+  const seg = (x1, y1, x2, y2, at) => { avoidLines.push([x1, y1, x2, y2]); return el('line', { x1, y1, x2, y2, ...at }, L.sym); };
+  if (rel.axis === 'x') { seg(-1.3 * R, 0, 1.3 * R, 0, dash); seg(px, py, qx, qy, guide); }
+  if (rel.axis === 'y') { seg(0, -1.3 * R, 0, 1.3 * R, dash); seg(px, py, qx, qy, guide); }
+  if (rel.axis === 'o') seg(...P(alpha, 1.3 * R), ...P(alpha, -1.3 * R), dash);
+  if (rel.axis === 'd') { seg(-1.2 * R, 1.2 * R, 1.2 * R, -1.2 * R, dash); seg(px, py, qx, qy, guide); hideQ('I', 'III'); }
+  if (rel.axis === 'a') { seg(-1.2 * R, -1.2 * R, 1.2 * R, 1.2 * R, dash); seg(px, py, qx, qy, guide); hideQ('II', 'IV'); }
+  placeText([[10, 1.38 * R, 'start'], [-10, 1.38 * R, 'end']], rel.name, { 'font-size': 11, 'font-style': 'italic' }, L.sym);
+  hideCrossed();
+  el('line', { x1: 0, y1: 0, x2: qx, y2: qy, stroke: '#374151', 'stroke-width': 1.8 }, L.radius);
+  far ? drawPointFar(b, '#4c8077', 'M′') : drawPoint(b, '#4c8077', 'M′');
+  drawProj(b, lbl, hi);
+}
+
+// ---------- uitleg ----------
+function hoofdText(a) {
+  const h = hoofd(a), k = Math.round((a - h) / 360), n = Math.abs(k);
+  if (k !== 0) return `${deg(a)} = ${deg(h)} ${k > 0 ? '+ ' : '− '}${n} × 360°: ${n} hele ${n === 1 ? 'draai' : 'draaien'} extra ${k > 0 ? 'tegenwijzerzin' : 'met de wijzerzin'}. Het beeldpunt is dat van ${deg(h)}: dat is de hoofdwaarde.`;
+  return `${deg(a)} is negatief → je draait met de wijzerzin vanaf de x-as en komt uit op ${deg(norm(a))}. De hoofdwaarde is ${deg(h)}.`;
+}
+function explainPunt(a, level) {
+  const r = norm(a), q = quadrant(a), ref = q === 1 ? r : q === 2 ? 180 - r : q === 3 ? r - 180 : 360 - r, an = anchor(ref);
+  const parts = [];
+  if (level === 2) parts.push(hoofdText(a));
+  if (r % 90 === 0) parts.push(`Beeldpunt op de ${r % 180 === 0 ? 'x' : 'y'}-as: (${r === 0 ? '1, 0' : r === 90 ? '0, 1' : r === 180 ? '−1, 0' : '0, −1'}).`);
+  else parts.push(q === 1 ? `Beeldpunt in kwadrant I${an ? '; ' + an : ''}.` : `Beeldpunt in kwadrant ${QUAD[q - 1]}: ${deg(r)} = ${q === 2 ? '180° − ' : q === 3 ? '180° + ' : '360° − '}${deg(ref)}${an ? ' (' + an + ')' : ''}.`);
+  parts.push(`cos ${deg(a)} = ${valStr('cos', a)} (rood, langs de x-as) · sin ${deg(a)} = ${valStr('sin', a)} (groen, loodrecht daarop).`);
+  return parts.join(' ');
+}
+function whySeg(fn, a) {
+  const c = Math.cos(rad(a)), s = Math.sin(rad(a));
+  if (fn === 'cos') return `<b>cos ${deg(a)} = ${valStr('cos', a)}</b> is de x-coördinaat van M: de rode afstand van O ${c < 0 ? 'naar links (negatief)' : 'naar rechts (positief)'} langs de x-as.<br>sin ${deg(a)} = ${valStr('sin', a)} is de y-coördinaat: de groene loodrechte afstand van M tot de x-as.`;
+  return `<b>sin ${deg(a)} = ${valStr('sin', a)}</b> is de y-coördinaat van M: de groene afstand van de x-as ${s < 0 ? 'omlaag naar M (negatief)' : 'omhoog naar M (positief)'}, loodrecht op de x-as.<br>cos ${deg(a)} = ${valStr('cos', a)} is de x-coördinaat: de rode afstand langs de x-as van O tot het punt recht onder of boven M.`;
+}
+
+// ---------- vragen ----------
+function qPunt(angle, level) {
+  const axis = norm(angle) % 90 === 0;
+  return {
+    kind: 'punt', angle, level,
+    prompt: `Waar ligt het beeldpunt van <b>${deg(angle)}</b>? Tik het aan.`,
+    sub: level === 2 ? 'Eén hele draai = 360°.' : '',
+    goal: `het beeldpunt van ${deg(angle)}`,
+    check(x, y) { const t = tapAngle(x, y); return { dd: angDiff(t, angle), t }; },
+    reveal() { animateArc(angle); drawPoint(angle, '#f7931e', 'M'); drawProj(angle, true); },
+    why: () => explainPunt(angle, level),
+    answer: () => level === 2 ? `${deg(angle)} → beeldpunt van ${deg(hoofd(angle))}` : `${deg(angle)} → beeldpunt ${axis ? 'op de as' : 'in kwadrant ' + QUAD[quadrant(angle) - 1]}`,
+  };
+}
+function qSeg(fn, angle) {
+  const c = Math.cos(rad(angle)) * R, s = -Math.sin(rad(angle)) * R, name = fn === 'cos' ? 'cosinus' : 'sinus', other = fn === 'cos' ? 'sinus' : 'cosinus';
+  const onM = (x, y) => Math.abs(x - c) <= EPS && Math.abs(y - s) <= EPS;
+  return {
+    kind: 'seg', fn, angle,
+    prompt: `Tik de <b>${name}</b> van <b>${deg(angle)}</b> aan.`,
+    sub: 'M is het beeldpunt. Tik in de figuur op de plaats van dat getal.',
+    goal: `de ${name} van ${deg(angle)}`,
+    setup() {
+      drawPoint(angle, '#f7931e', 'M');
+      const [x, y] = P(angle);
+      L.radius.replaceChildren(el('line', { x1: 0, y1: 0, x2: x, y2: y, stroke: '#374151', 'stroke-width': 1.8 }, L.radius));
+    },
+    check(x, y) {
+      const onX = Math.abs(y) <= EPS, onVert = Math.abs(x - c) <= EPS, onY = Math.abs(x) <= EPS;
+      const hint = 'Tik op de assen of op de loodrechte lijn door M, dicht bij de figuur.';
+      const signOk = (t, w) => Math.sign(t) === Math.sign(w);
+      if (fn === 'cos') {
+        if (onX) {
+          if (Math.abs(x) <= 0.08 * R) return { ignore: 'Tik op de cosinus zelf, niet op het punt O.' };
+          if (signOk(x, c)) return { ok: Math.abs(x) > Math.abs(c) + EXT ? `Maar het rode stuk is precies ${fmt(c / R)} lang, niet langer.` : '' };
+          return { bad: `cos ${deg(angle)} = ${valStr('cos', angle)}: ${c < 0 ? 'negatief, dus het rode stuk loopt van O naar links.' : 'positief, dus het rode stuk loopt van O naar rechts.'} Jij tikte ${x < 0 ? 'naar links' : 'naar rechts'}.` };
+        }
+        if (onVert && onM(x, y)) return { bad: `Je tikte op M zelf. De cosinus is de rode afstand langs de x-as, van O tot het punt recht onder of boven M.` };
+        if (onVert) return { bad: `Je tikte op de loodrechte afstand van M tot de x-as: dat is de ${other} (groen). De cosinus is de afstand van O tot het punt recht onder of boven M, langs de x-as.` };
+        if (onY) return { bad: `Langs de y-as staat de ${other}: de y-coördinaat van M. De cosinus is de x-coördinaat van M: langs de x-as.` };
+        return { ignore: hint };
+      }
+      if (onVert) {
+        if (Math.abs(y) <= 0.08 * R) return onX ? { ok: '' } : { ignore: 'Tik op de sinus zelf: het groene stuk van de x-as tot M.' };
+        if (signOk(y, s)) return { ok: Math.abs(y) > Math.abs(s) + EXT ? `Maar het groene stuk is precies ${fmt(Math.abs(s) / R)} lang, niet langer.` : '' };
+        return { bad: `sin ${deg(angle)} = ${valStr('sin', angle)}: ${s < 0 ? 'positief, dus M ligt boven de x-as en het groene stuk wijst omhoog.' : 'negatief, dus M ligt onder de x-as en het groene stuk wijst omlaag.'} Jij tikte ${y < 0 ? 'boven' : 'onder'} de x-as.` };
+      }
+      if (onX) return { bad: `Op de x-as staat de ${other}: de x-coördinaat van M. De sinus is de y-coördinaat: de afstand van M tot de x-as, loodrecht op de x-as.` };
+      if (onY) {
+        if (Math.abs(y) <= 0.08 * R) return { ignore: 'Tik op de sinus zelf, niet op het punt O.' };
+        if (signOk(y, s)) return { ok: Math.abs(y) > Math.abs(s) + EXT ? `Maar de sinus van ${deg(angle)} is hoogstens ${fmt(Math.abs(s) / R)} in absolute waarde.` : 'Je tikte op de y-as: die afstand is inderdaard even groot. In de cursus tekenen we de sinus als de loodrechte afstand van M tot de x-as (groen).' };
+        return { bad: `sin ${deg(angle)} = ${valStr('sin', angle)}: ${s < 0 ? 'positief, dus M ligt boven de x-as.' : 'negatief, dus M ligt onder de x-as.'} Jij tikte ${y < 0 ? 'boven' : 'onder'} de x-as.` };
+      }
+      return { ignore: hint };
+    },
+    reveal() { drawProj(angle, true, fn); },
+    why: () => whySeg(fn, angle),
+    answer: () => `${fn} ${deg(angle)} → ${valStr(fn, angle)} (${fn === 'cos' ? 'langs de x-as, ' + (c < 0 ? 'naar links' : 'naar rechts') : 'loodrecht op de x-as, ' + (s < 0 ? 'omhoog' : 'omlaag')})`,
+  };
+}
+function waaromBepaal(fn, v, a1, a2) {   // x bepalen als het goniometrisch getal gegeven is, met herleiding
+  const av = Math.abs(v), ref = Math.round((fn === 'sin' ? Math.asin(av) : Math.acos(av)) * 180 / Math.PI);
+  const quad = fn === 'sin' ? (v < 0 ? ['III', 'IV'] : ['I', 'II']) : (v < 0 ? ['II', 'III'] : ['I', 'IV']);
+  const how = fn === 'sin' ? (v > 0 ? [deg(ref), `180° − ${deg(ref)}`] : [`−${deg(ref)}`, `180° + ${deg(ref)}`]) : (v > 0 ? [deg(ref), `−${deg(ref)}`] : [`180° − ${deg(ref)}`, `−${deg(180 - ref)}`]);
+  const sol = (h, a) => h === deg(a) ? h : `${h} = ${deg(a)}${a < 0 ? ` (= ${deg(norm(a))})` : ''}`;
+  return `<b>|${fn} x| = ${plain(av)}</b> → ${fn} ${deg(ref)} = ${plain(av)}: de scherpe hoek is ${deg(ref)}. ${fn} is ${v < 0 ? 'negatief' : 'positief'} in de kwadranten ${quad[0]} en ${quad[1]} → x = ${sol(how[0], a1)} + k·360° of x = ${sol(how[1], a2)} + k·360°.`;
+}
+function qTwee(fn, herleid) {
+  const base = rnd([30, 45, 60]);
+  let v = fn === 'sin' ? Math.sin(rad(base)) : Math.cos(rad(base));
+  if (Math.random() < 0.5) v = -v;
+  const a1 = Math.round(fn === 'sin' ? Math.asin(v) * 180 / Math.PI : Math.acos(v) * 180 / Math.PI), a2 = fn === 'sin' ? 180 - a1 : -a1;
+  const sols = [a1, a2]; let found = [];
+  const f = a => fn === 'sin' ? Math.sin(rad(a)) : Math.cos(rad(a));
+  return {
+    kind: 'twee', fn, v, sols,
+    get found() { return found; },
+    goal: 'de twee beeldpunten',
+    prompt: herleid ? `<b>${fn} x = ${fracHTML(v)}</b>. Bepaal x: tik de <b>twee</b> beeldpunten op de cirkel.` : `<b>${fn} α = ${fracHTML(v)}</b>. Tik de <b>twee</b> beeldpunten waarvoor dit geldt.`,
+    sub: 'Tik eerst het ene beeldpunt aan, dan het andere.',
+    check(x, y) {
+      const t = tapAngle(x, y);
+      for (const s of sols) if (!found.includes(s) && angDiff(t, s) <= TOL) {
+        found.push(s);
+        if (found.length === 1) { drawPoint(s, '#4c8077', deg(s)); return { partial: `Juist! ${deg(s)} is er één. Nog één beeldpunt.`, dd: angDiff(t, s) }; }
+        return { dd: angDiff(t, s), t };
+      }
+      if (found.some(s => angDiff(t, s) <= TOL)) return { ignore: 'Dat beeldpunt had je al gevonden. Nog één!' };
+      return { bad: `Daar is ${fn} ${herleid ? 'x' : 'α'} = ${fmt(f(t))}, niet ${plain(v)}. De twee beeldpunten liggen hier.` };
+    },
+    reveal() {
+      L.pts.replaceChildren();   // het al gevonden punt opnieuw tekenen, samen met het andere
+      const half = Math.sqrt(1 - v * v) * R, dash = { stroke: '#6b7280', 'stroke-width': 1.3, 'stroke-dasharray': '5 4' }, dash2 = { ...dash, stroke: '#e53013' };
+      if (fn === 'sin') { avoidLines.push([-half, -v * R, half, -v * R], [0, -1.3 * R, 0, 1.3 * R]); el('line', { x1: -half, y1: -v * R, x2: half, y2: -v * R, ...dash }, L.sym); el('line', { x1: 0, y1: -1.3 * R, x2: 0, y2: 1.3 * R, ...dash2 }, L.sym); }
+      else { avoidLines.push([v * R, -half, v * R, half], [-1.3 * R, 0, 1.3 * R, 0]); el('line', { x1: v * R, y1: -half, x2: v * R, y2: half, ...dash }, L.sym); el('line', { x1: -1.3 * R, y1: 0, x2: 1.3 * R, y2: 0, ...dash2 }, L.sym); }
+      for (const [i, s] of sols.entries()) {   // bij cos liggen beide labels boven elkaar: maar éénmaal een waarde schrijven
+        el('line', { x1: 0, y1: 0, x2: P(s)[0], y2: P(s)[1], stroke: '#374151', 'stroke-width': 1.8 }, L.radius);
+        drawProj(s, i === 0 || fn === 'sin' ? fn : false, fn);
+        drawPoint(s, '#f7931e', deg(s));
+      }
+    },
+    why: () => {
+      if (herleid) return waaromBepaal(fn, v, a1, a2);
+      const [s1, s2] = sols;
+      return fn === 'sin'
+        ? `<b>${deg(s1)} en ${deg(s2)}</b> hebben dezelfde sinus. De twee beeldpunten liggen even hoog: elkaars spiegelbeeld t.o.v. de y-as. Daar is sin gelijk (${valStr('sin', s1)}) en cos tegengesteld (${valStr('cos', s1)} en ${valStr('cos', s2)}).`
+        : `<b>${deg(s1)} en ${deg(s2)}</b> hebben dezelfde cosinus. De twee beeldpunten liggen even ver van de y-as: elkaars spiegelbeeld t.o.v. de x-as. Daar is cos gelijk (${valStr('cos', s1)}) en sin tegengesteld (${valStr('sin', s1)} en ${valStr('sin', s2)}).`;
+    },
+    answer: () => herleid ? `${fn} x = ${plain(v)} → x = ${deg(a1)} of ${deg(a2)}` : `${fn} α = ${plain(v)} → beeldpunt van ${deg(a1)} en van ${deg(a2)}`,
+  };
+}
+const RELS = [
+  { key: '-a', label: '−α', beta: a => -a, axis: 'x', name: 'Tegengestelde hoeken', expr: (a, b) => `−(${deg(a)}) = ${deg(b)}; tegenwijzerzin geteld is dat ${deg(norm(b))}`, why: 'spiegeling om de x-as: dezelfde x-coördinaat (cos), tegengestelde y-coördinaat (sin).', f: ['sin(−α) = −sin α', 'cos(−α) = cos α', 'tan(−α) = −tan α'] },
+  { key: '180-a', label: '180° − α', beta: a => 180 - a, axis: 'y', name: 'Supplementaire hoeken', expr: (a, b) => `180° − ${deg(a)} = ${deg(b)}`, why: 'spiegeling om de y-as: dezelfde hoogte (sin), tegengestelde x-coördinaat (cos).', f: ['sin(180° − α) = sin α', 'cos(180° − α) = −cos α', 'tan(180° − α) = −tan α'] },
+  { key: '180+a', label: '180° + α', beta: a => 180 + a, axis: 'o', name: 'Antisupplementaire hoeken', expr: (a, b) => `180° + ${deg(a)} = ${deg(b)}`, why: 'puntsymmetrie t.o.v. O: x en y beiden tegengesteld, dus sin en cos tegengesteld; hun quotiënt (tan) blijft gelijk.', f: ['sin(180° + α) = −sin α', 'cos(180° + α) = −cos α', 'tan(180° + α) = tan α'] },
+  { key: '90-a', label: '90° − α', beta: a => 90 - a, axis: 'd', name: 'Complementaire hoeken', expr: (a, b) => `90° − ${deg(a)} = ${deg(b)}`, why: 'spiegeling om de rechte y = x: x- en y-coördinaat wisselen, dus sin en cos wisselen.', f: ['sin(90° − α) = cos α', 'cos(90° − α) = sin α', 'tan(90° − α) = cot α'] },
+  { key: '90+a', label: '90° + α', beta: a => 90 + a, axis: 'a', name: 'Anticomplementaire hoeken', expr: (a, b) => `90° + ${deg(a)} = ${deg(b)}`, why: 'spiegeling om de rechte y = −x: x- en y-coördinaat wisselen en veranderen beide van teken.', f: ['sin(90° + α) = cos α', 'cos(90° + α) = −sin α', 'tan(90° + α) = −cot α'] },
+];
+const ALPHAS = [30, 45, 60, 20, 40, 70, 25, 50, 35, 65];
+function qSpiegel(rel, alpha) {
+  const b = rel.beta(alpha), diag = rel.axis === 'd' || rel.axis === 'a'; let pText = null;
+  return {
+    kind: 'spiegel', rel, alpha,
+    goal: `het beeldpunt van ${rel.label}`,
+    prompt: `M is het beeldpunt van <b>α = ${deg(alpha)}</b>. Tik het beeldpunt van <b>${rel.label}</b> aan.`,
+    setup() { pText = drawPoint(alpha, '#f7931e', 'M', diag); drawProj(alpha, false); },
+    check(x, y) { const t = tapAngle(x, y); return { dd: angDiff(t, b), t }; },
+    reveal() { drawSym(rel, alpha); if (pText) { pText.remove(); pText = pointLabel(alpha, '#f7931e', 'M', diag); } },
+    why: () => `<b>${rel.name}</b> — ${rel.why}<br>${rel.f.join(' · ')} &nbsp;Hier: ${rel.expr(alpha, b)}.`,
+    answer: () => `${rel.label} bij α = ${deg(alpha)} → beeldpunt van ${deg(b)} (${rel.name.toLowerCase()})`,
+  };
+}
+
+// ---------- level 4: de tangens op de raaklijn in E(1, 0) ----------
+const DONKER = '#374151', ORANJE = '#f7931e';
+const tanOf = a => Math.sin(rad(a)) / Math.cos(rad(a));
+function tanExact(a) {   // exacte waarde voor de bijzondere hoeken: {sign, num, den}
+  const q = quadrant(a), r = norm(a), ref = q === 1 ? r : q === 2 ? 180 - r : q === 3 ? r - 180 : 360 - r;
+  for (const [w, n, d] of [[30, '√3', '3'], [45, '1', '1'], [60, '√3', '1']]) if (Math.abs(ref - w) < 1e-9) return { sign: q === 1 || q === 3 ? '' : '−', num: n, den: d };
+  return null;
+}
+const tanPlain = a => { const e = tanExact(a); return e ? e.sign + e.num + (e.den === '1' ? '' : '/' + e.den) : fmt(tanOf(a)); };
+const tanHTML = a => { const e = tanExact(a); return !e ? fmt(tanOf(a)) : e.den === '1' ? `${e.sign}${e.num}` : `${e.sign}<span class="fr"><i>${e.num}</i><i>${e.den}</i></span>`; };
+const tanValStr = a => fmt(tanOf(a)) + (tanExact(a) ? ' (' + tanPlain(a) + ')' : '');
+const fmtDeg = v => (Number.isInteger(v) ? deg(v) : v.toFixed(1).replace('.', ',').replace('-', '−') + '°');
+const TAN_OK = a => { const t = Math.abs(tanOf(a)); return t >= 0.25 && t <= 1.7; };   // P(1, tan α) blijft binnen beeld en niet tegen E aan
+function vSpec(v) { for (const [w, s] of [[1, '1'], [Math.sqrt(3), '√3'], [Math.sqrt(3) / 3, '√3/3']]) { if (Math.abs(v - w) < 1e-9) return s; if (Math.abs(v + w) < 1e-9) return '−' + s; } return null; }
+function vHTML(v) { const s = vSpec(v); if (!s) return fmt(v); const m = s.match(/^(−?)(.*)\/(.*)$/); return m ? `${m[1]}<span class="fr"><i>${m[2]}</i><i>${m[3]}</i></span>` : s; }
+function drawTangent() {   // de raaklijn in E(1, 0) met punt E en benaming
+  const y0 = -1.95 * R, y1 = 1.95 * R;
+  avoidLines.push([R, y0, R, y1]);
+  el('line', { x1: R, y1: y0, x2: R, y2: y1, stroke: '#6b7280', 'stroke-width': 2 }, L.sym);
+  el('circle', { cx: R, cy: 0, r: 5, fill: '#fff', stroke: DONKER, 'stroke-width': 2 }, L.pts);
+  eText = eLabel();
+  placeText([[R - 9, y1 - 4, 'end'], [R + 9, y1 - 4, 'start'], [R - 9, y0 + 4, 'end']], 'raaklijn in E(1, 0)', { 'font-size': 11, 'font-style': 'italic' }, L.sym);
+}
+let eText = null;
+function eLabel() { return placeText([[R - 9, 13, 'end'], [R + 9, 13, 'start'], [R - 9, -13, 'end'], [R + 9, -13, 'start']], 'E', { 'font-size': 13, 'font-weight': 700, fill: DONKER }, L.pts); }
+function drawTanPoint(v) {   // punt P(1, v) op de raaklijn
+  el('circle', { cx: R, cy: -v * R, r: 6.5, fill: ORANJE, stroke: '#fff', 'stroke-width': 1.5 }, L.pts);
+  placeText([[R + 9, -v * R, 'start'], [R - 9, -v * R, 'end'], [R + 9, -v * R - 14, 'start'], [R + 9, -v * R + 14, 'start'], [R - 9, -v * R - 14, 'end'], [R - 9, -v * R + 14, 'end']], 'P', { 'font-size': 13, 'font-weight': 700, fill: ORANJE }, L.pts);
+}
+function mLabel(a) {   // label van het beeldpunt M in level 4, met extra plaatsen links van het punt (dicht bij de raaklijn)
+  const [x, y] = P(a), s = Math.sin(rad(a)), c = Math.cos(rad(a)), [rx, ry] = P(a, 1.14 * R);
+  return placeText([[x - 16 * s, y - 16 * c], [x - 16, y - 14], [x - 16, y + 14], [rx, ry], [x + 16 * s, y + 16 * c], [x - 22 * s, y - 22 * c]], 'M', { 'font-size': 13, 'font-weight': 700, fill: DONKER }, L.pts);
+}
+function drawPointM(a) { const [x, y] = P(a); el('circle', { cx: x, cy: y, r: 6.5, fill: DONKER, stroke: '#fff', 'stroke-width': 1.5 }, L.pts); return mLabel(a); }
+function pointLabelFar(a, color, label) {   // label met grote tegengestelde afstand, voor lange hoeklabels langs een rechte door O
+  const [x, y] = P(a), s = Math.sin(rad(a)), c = Math.cos(rad(a)), [rx, ry] = P(a, 1.14 * R), hx = x >= 0 ? -14 : 14;   // hx: van de raaklijn weg
+  return placeText([[x - 22 * s + hx, y - 22 * c], [x + 22 * s + hx, y + 22 * c], [x - 16 * s + hx, y - 16 * c], [x + 16 * s + hx, y + 16 * c], [x - 22 * s, y - 22 * c], [x + 22 * s, y + 22 * c], [rx + hx, ry]], label, { 'font-size': 13, 'font-weight': 700, fill: color }, L.pts);
+}
+function drawPointFar(a, color, label) { const [x, y] = P(a); el('circle', { cx: x, cy: y, r: 6.5, fill: color, stroke: '#fff', 'stroke-width': 1.5 }, L.pts); return pointLabelFar(a, color, label); }
+const tagLast = () => { const k = L.pts.children; for (const e of [k[k.length - 1], k[k.length - 2]]) if (e) e.dataset.part = '1'; };   // het punt van een tussenstap markeren
+const untagLast = () => L.pts.querySelectorAll('[data-part]').forEach(e => e.remove());
+function qTan(angle) {
+  const t = tanOf(angle), ty = -t * R, ex = tanExact(angle), qd = quadrant(angle); let mText = null;
+  const lab = ex ? ex.sign + ex.num + (ex.den === '1' ? '' : '/' + ex.den) : fmt(t);
+  return {
+    kind: 'tan', angle,
+    goal: `het snijpunt van de rechte OM met de raaklijn (tan ${deg(angle)} = ${ex ? tanPlain(angle) : fmt(t)})`,
+    prompt: `M is het beeldpunt van <b>α = ${deg(angle)}</b>. Waar snijdt de rechte OM de raaklijn in E(1, 0)? Tik het aan.`,
+    hint: 'Tik op de raaklijn in E(1, 0) om te antwoorden.',
+    setup() {
+      drawTangent(); mText = drawPointM(angle);
+      if (norm(angle) === 0) { mText.remove(); mText = null; }   // M valt samen met E
+      const [x, y] = P(angle);
+      L.radius.replaceChildren(el('line', { x1: 0, y1: 0, x2: x, y2: y, stroke: DONKER, 'stroke-width': 1.8 }, L.radius));
+    },
+    check(x, y) {
+      const d = Math.hypot(x, y), ta = tapAngle(x, y);
+      if (Math.abs(x - R) <= EPS) {
+        const v = -y / R;
+        if (Math.abs(y) <= 0.08 * R && Math.abs(t) >= 0.2) return { bad: `In E zelf is de afstand 0. tan ${deg(angle)} = ${tanValStr(angle)}: ${t < 0 ? 'onder' : 'boven'} de x-as, want M ligt in kwadrant ${QUAD[qd - 1]}.` };
+        const delta = Math.abs(v - t);
+        return { dd: delta * TOL / 0.12, t: ta, offStr: fmt(delta), tapStr: `≈ ${fmt(v)} op de raaklijn`, note: delta > 0.25 && v * t < 0 ? `Omgekeerd teken: M ligt in kwadrant ${QUAD[qd - 1]}, daar is tan ${t < 0 ? 'negatief' : 'positief'}.` : '' };
+      }
+      if (d >= 0.55 * R && d <= 1.45 * R && angDiff(ta, angle) <= 10) return { bad: 'Je tikte op M, op de cirkel. De tangens staat niet op de cirkel: verleng de rechte OM tot ze de raaklijn in E(1, 0) snijdt.' };
+      if (Math.abs(y) <= EPS) return { bad: 'Langs de x-as staat de cosinus (het eerste coördinaatgetal van M). De tangens lees je af op de raaklijn in E(1, 0).' };
+      if (Math.abs(x) <= EPS) return { bad: 'Langs de y-as staat de sinus (het tweede coördinaatgetal van M). De tangens lees je af op de raaklijn in E(1, 0).' };
+      return { ignore: 'Tik op de raaklijn in E(1, 0): de verticale lijn rechts van de cirkel.' };
+    },
+    reveal() {
+      const [mx, my] = P(angle);
+      avoidLines.push([mx, my, R, ty]);
+      el('line', { x1: mx, y1: my, x2: R, y2: ty, stroke: DONKER, 'stroke-width': 1.8 }, L.radius);
+      if (Math.abs(ty) > 1) el('line', { x1: R, y1: 0, x2: R, y2: ty, stroke: ORANJE, 'stroke-width': 5.5, 'stroke-linecap': 'round' }, L.proj);
+      hideCrossed();
+      if (mText) { mText.remove(); mText = mLabel(angle); }
+      drawTanPoint(t);
+      const close = Math.abs(ty) < 60, sg = ty < 0 ? -1 : 1, yc = ty / 2;   // bij een kort stuk EP het label aan de andere kant van E
+      placeText(close
+        ? [[R + 8, -14 * sg, 'start'], [R + 8, -28 * sg, 'start'], [R - 8, -14 * sg, 'end'], [R + 8, 14 * sg, 'start'], [R + 8, 28 * sg, 'start'], [R - 8, -28 * sg, 'end']]
+        : [[R + 8, yc, 'start'], [R - 8, yc, 'end'], [R + 8, yc + 14 * sg, 'start'], [R + 8, yc - 14 * sg, 'start'], [R - 8, yc + 14 * sg, 'end'], [R - 8, yc - 14 * sg, 'end'], [R + 8, yc + 28 * sg, 'start'], [R + 8, yc - 28 * sg, 'start']],
+        lab, { fill: ORANJE, 'font-weight': 700 }, L.proj);
+    },
+    why: () => `<b>tan ${deg(angle)} = ${tanHTML(angle)}</b> is het tweede coördinaatgetal van P, het snijpunt van de raaklijn in E(1, 0) met de rechte OM. Het is ook de rico van OM: tan α = sin α / cos α = ${valStr('sin', angle)} / ${valStr('cos', angle)}.${Math.abs(t) < 1e-9 ? ' De rechte OM is hier de x-as en snijdt de raaklijn in E.' : ''}`,
+    answer: () => `tan ${deg(angle)} → ${tanValStr(angle)}, op de raaklijn in E(1, 0)`,
+  };
+}
+function qTanTwee(v, herleid) {
+  const a1 = Math.round((herleid || v >= 0 ? Math.atan(v) : Math.PI + Math.atan(v)) * 1800 / Math.PI) / 10, a2 = a1 + 180;
+  const sols = [a1, a2]; let found = []; const vs = vSpec(v) || fmt(v);
+  return {
+    kind: 'tantwee', two: true, v, sols,
+    get found() { return found; },
+    goal: 'de twee beeldpunten op de cirkel',
+    prompt: herleid ? `<b>tan x = ${vHTML(v)}</b>. Bepaal x: tik de <b>twee</b> beeldpunten op de cirkel.` : `De rechte OM snijdt de raaklijn in <b>P(1, ${vHTML(v)})</b>. Tik de <b>twee</b> beeldpunten M op de cirkel.`,
+    sub: 'Tik eerst het ene beeldpunt aan, dan het andere.',
+    setup() { drawTangent(); drawTanPoint(v); },
+    check(x, y) {
+      const t = tapAngle(x, y);
+      for (const s of sols) if (!found.includes(s) && angDiff(t, s) <= TOL) {
+        found.push(s);
+        if (found.length === 1) { drawPoint(s, DONKER, fmtDeg(s)); tagLast(); return { partial: `Juist! ${fmtDeg(s)} is er één. Nog één beeldpunt.`, dd: angDiff(t, s) }; }
+        return { dd: angDiff(t, s), t };
+      }
+      if (found.some(s => angDiff(t, s) <= TOL)) return { ignore: 'Dat beeldpunt had je al gevonden. Nog één!' };
+      return { bad: `Langs ${deg(Math.round(norm(t)))} loopt de rechte OM niet door P: daar is tan ≈ ${fmt(tanOf(t))}, niet ${vs}. De twee beeldpunten staan hier.` };
+    },
+    reveal() {
+      untagLast();
+      const [x2, y2] = P(a2);
+      avoidLines.push([x2, y2, R, -v * R]);
+      el('line', { x1: x2, y1: y2, x2: R, y2: -v * R, stroke: DONKER, 'stroke-width': 1.8 }, L.radius);
+      hideCrossed();
+      drawPointFar(a1, DONKER, fmtDeg(a1)); drawPointFar(a2, DONKER, fmtDeg(a2));
+    },
+    why: () => herleid
+      ? `<b>tan x = ${vs}</b> → tan x = tan(${fmtDeg(a1)}). Antisupplementaire hoeken hebben dezelfde tangens: de tangens herhaalt zich elke 180°. x = ${fmtDeg(a1)} + k·180° → x = ${fmtDeg(a1)} of x = ${fmtDeg(a2)}.`
+      : `<b>${fmtDeg(a1)} en ${fmtDeg(a2)}</b> liggen op dezelfde rechte OM: dezelfde rico, dus dezelfde tangens (${vHTML(v)}). De tangens herhaalt zich elke 180°.`,
+    answer: () => herleid ? `tan x = ${vs} → x = ${fmtDeg(a1)} of ${fmtDeg(a2)}` : `P(1, ${vs}) → beeldpunt van ${fmtDeg(a1)} en van ${fmtDeg(a2)}`,
+  };
+}
+function qTanNiet() {
+  const sols = [90, 270]; let found = [];
+  return {
+    kind: 'tanniet', two: true, sols,
+    get found() { return found; },
+    goal: 'de twee beeldpunten zonder tangens',
+    prompt: `Voor <b>twee</b> beeldpunten M op de cirkel bestaat de tangens <b>niet</b>. Tik ze allebei aan.`,
+    sub: 'Wanneer snijdt de rechte OM de raaklijn in E(1, 0) niet?',
+    setup() { drawTangent(); },
+    check(x, y) {
+      const t = tapAngle(x, y);
+      for (const s of sols) if (!found.includes(s) && angDiff(t, s) <= TOL) {
+        found.push(s);
+        if (found.length === 1) { drawPoint(s, DONKER, deg(s)); tagLast(); return { partial: `Juist! ${deg(s)} is er één. Nog één beeldpunt.`, dd: angDiff(t, s) }; }
+        return { dd: angDiff(t, s), t };
+      }
+      if (found.some(s => angDiff(t, s) <= TOL)) return { ignore: 'Dat beeldpunt had je al gevonden. Nog één!' };
+      return { bad: `Langs ${deg(Math.round(norm(t)))} bestaat de tangens wel: daar snijdt de rechte OM de raaklijn (tan ≈ ${fmt(tanOf(t))}). De twee beeldpunten waar dat niet lukt, staan hier.` };
+    },
+    reveal() {
+      untagLast(); hideQ('y1', 'y-1');   // M(0, 1) en M(0, −1) zijn zelf de eenheidspunten
+      for (const s of sols) { const [x, y] = P(s, 1.9 * R); el('line', { x1: 0, y1: 0, x2: x, y2: y, stroke: DONKER, 'stroke-width': 1.8 }, L.radius); drawPointFar(s, DONKER, deg(s)); }
+    },
+    why: () => '<b>tan 90° en tan 270° bestaan niet.</b> In M(0, 1) en M(0, −1) staat de rechte OM evenwijdig met de raaklijn in E(1, 0): ze snijden elkaar nooit. Rekenkundig: cos 90° = cos 270° = 0, en door nul delen kan niet.',
+    answer: () => 'tan bestaat niet voor 90° en 270° (OM evenwijdig met de raaklijn)',
+  };
+}
+
+// ---------- level 6: herleiden naar het eerste kwadrant ----------
+const GROEN = '#4c8077', FNS = ['sin', 'cos', 'tan'];
+const SIGNS = { 1: ['+', '+', '+'], 2: ['+', '−', '−'], 3: ['−', '−', '+'], 4: ['−', '+', '−'] };   // tekens van sin, cos, tan per kwadrant
+const fnValue = (fn, a) => fn === 'tan' ? tanOf(a) : fn === 'sin' ? Math.sin(rad(a)) : Math.cos(rad(a));
+const fnStr = (fn, a) => { const v = fnValue(fn, a); return fn === 'tan' ? (tanExact(a) ? tanPlain(a) : fmt(v)) : (fracParts(v) ? plain(v) : fmt(v)); };   // exact waarde als die bestaat, anders decimaal
+const refAngle = r => { const q = quadrant(r); return q === 1 ? r : q === 2 ? 180 - r : q === 3 ? r - 180 : 360 - r; };
+const REL6 = { 2: { axis: 'y', name: 'Supplementaire hoeken' }, 3: { axis: 'o', name: 'Antisupplementaire hoeken' }, 4: { axis: 'x', name: 'Tegengestelde hoeken' } };
+function herleidChain(angle) {   // tussenstappen zoals in de cursus, bv. ["495° = 135° + 360°", "135° = 180° − 45°"]
+  const r = norm(angle), q = quadrant(r), beta = refAngle(r), steps = [], negQ4 = angle < 0 && angle > -90;
+  if (!negQ4 && (angle < 0 || angle >= 360)) { const k = Math.round((angle - r) / 360); steps.push(`${deg(angle)} = ${deg(r)} ${k > 0 ? '+ ' : '− '}${Math.abs(k) === 1 ? '' : Math.abs(k) + ' × '}360°`); }
+  if (q === 2) steps.push(`${deg(r)} = 180° − ${deg(beta)}`);
+  if (q === 3) steps.push(`${deg(r)} = 180° + ${deg(beta)}`);
+  if (q === 4 && !negQ4) steps.push(`${deg(r)} = ${deg(-beta)} + 360°`);
+  return { r, q, beta, steps, negQ4 };
+}
+const REL6_OPTS = [{ k: 2, h: 'Supplementaire hoeken <small>180° − α</small>' }, { k: 3, h: 'Antisupplementaire hoeken <small>180° + α</small>' }, { k: 4, h: 'Tegengestelde hoeken <small>−α</small>' }];
+function qHerleid(fn, angle) {   // drie stappen: verwante hoeken kiezen (keuzevraag) · scherpe hoek tikken · teken kiezen (keuzevraag)
+  const { r, q, beta, steps, negQ4 } = herleidChain(angle), neg = fnValue(fn, angle) < 0, rel = { ...REL6[q], beta: () => beta };
+  const others = FNS.filter(f => f !== fn); let step = 0;
+  const fnLine = f => { const v = fnValue(f, angle); return `${f} ${deg(angle)} = ${v < 0 ? '−' : ''}${f} ${deg(beta)} = ${fnStr(f, angle)}`; };
+  const kw = `kwadrant ${QUAD[q - 1]}`, name = REL6[q].name.toLowerCase(), form = q === 2 ? '180° − β' : q === 3 ? '180° + β' : '−β + 360°';
+  const opt0 = shuffle(REL6_OPTS.slice());
+  const av = Math.abs(fnValue(fn, angle)), exact = fn === 'tan' ? vSpec(av) : (fracParts(av) ? plain(av) : null), valH = fn === 'tan' ? vHTML(av) : (fracParts(av) ? fracHTML(av) : fmt(av)), eq = exact ? ' = ' : ' ≈ ';
+  const opt2 = shuffle([{ s: 1, h: `${fn} ${deg(beta)}${eq}${valH}` }, { s: -1, h: `−${fn} ${deg(beta)}${eq}−${valH}` }]);
+  const title = `Herleid <b>${fn} ${deg(angle)}</b> naar het eerste kwadrant.`;
+  const betaWhy = `β = ${deg(beta)}, want ${steps.length ? steps[steps.length - 1] : `${deg(-beta)} en ${deg(beta)} zijn tegengestelde hoeken`}.`;
+  return {
+    kind: 'herleid', two: true, fn, angle, beta,
+    get free() { return step !== 1; },   // alleen bij de tikstap geldt de ringregel
+    get prompt() { return step === 2 ? `<b>${fn} ${deg(angle)} = ?</b>` : title; },
+    get sub() { return step === 0 ? 'Welke verwante hoeken gebruik je?' : step === 1 ? 'Tik het beeldpunt van de scherpe hoek β.' : 'Kies het juiste teken.'; },
+    get hint() { return step === 1 ? 'Tik op de cirkel.' : 'Kies een antwoord hieronder.'; },
+    options() { return step === 0 ? opt0.map(o => ({ h: o.h })) : step === 2 ? opt2.map(o => ({ h: o.h })) : null; },
+    goal: 'de scherpe hoek in het eerste kwadrant en het teken',
+    setup() { if (fn === 'tan') drawTangent(); },
+    choose(i) {
+      if (step === 0) {
+        step = 1; const ok = opt0[i].k === q;
+        const why0 = negQ4 ? `${deg(angle)} ligt tussen −90° en 0° → tegengestelde hoeken: ${deg(angle)} = −β.` : `${steps.length > 1 ? steps[0] + '. ' : ''}${deg(r)} ligt in ${kw} → ${name}: ${deg(r)} = ${form}.`;
+        return { partial: `${ok ? 'Juist' : 'Fout'}: ${why0}`, pts: ok ? 3 : 0, cls: ok ? 'ok' : 'bad' };
+      }
+      const ok = opt2[i].s === (neg ? -1 : 1), text = `${fn} ${deg(angle)} = ${neg ? '−' : ''}${fn} ${deg(beta)} = ${fnStr(fn, angle)}`;
+      const tot = S.firstPts + (ok ? 3 : 0);
+      return { final: `${ok ? 'Juist' : 'Fout'}: ${text}.`, pts: ok ? 3 : 0, cls: tot >= 10 ? 'ok' : tot > 0 ? 'near' : 'bad' };
+    },
+    check(x, y) {   // stap 1: het beeldpunt van de scherpe hoek tikken; fout = uitleg, M′ wordt getekend, verder naar het teken
+      if (step !== 1) return { ignore: 'Kies een antwoord hieronder.' };
+      const t = tapAngle(x, y);
+      step = 2; drawPoint(beta, GROEN, 'M′'); tagLast();
+      if (angDiff(t, beta) <= TOL) return { partial: `Juist: ${betaWhy}`, pts: 4 };
+      if (angDiff(t, r) <= 10) return { partial: `Je tikte op M zelf. De scherpe hoek is ${betaWhy}`, pts: 0, cls: 'bad' };
+      return { partial: `Je tikte op ≈ ${deg(Math.round(norm(t)))}${quadrant(t) === 1 ? '' : ', niet in het eerste kwadrant'}. De scherpe hoek is ${betaWhy}`, pts: 0, cls: 'bad' };
+    },
+    reveal() {
+      untagLast();
+      if (angle < 0 || angle >= 360) animateArc(angle);
+      if (rel) drawSym(rel, angle, fn === 'tan' ? false : fn, fn, fn === 'tan');   // eerst de symmetrielijnen, dan M: zo vermijden de labels van M die lijnen
+      let mText = drawPointM(angle);
+      drawProj(angle, fn === 'tan' ? false : fn, fn);
+      if (fn === 'tan' && eText) { eText.remove(); eText = eLabel(); }   // E opnieuw: de verbindingslijn M–M′ kan door het label lopen
+      if (fn === 'tan' && Math.abs(tanOf(angle)) <= 1.7) {
+        const tv = tanOf(angle), ty = -tv * R, [mx, my] = P(angle);
+        avoidLines.push([mx, my, R, ty]);
+        el('line', { x1: mx, y1: my, x2: R, y2: ty, stroke: DONKER, 'stroke-width': 1.8 }, L.radius);
+        if (Math.abs(ty) > 1) el('line', { x1: R, y1: 0, x2: R, y2: ty, stroke: ORANJE, 'stroke-width': 5.5, 'stroke-linecap': 'round' }, L.proj);
+        hideCrossed(); mText.remove(); mText = mLabel(angle);
+        drawTanPoint(tv);
+        const close = Math.abs(ty) < 60, sg = ty < 0 ? -1 : 1, yc = ty / 2;
+        placeText(close ? [[R + 8, -14 * sg, 'start'], [R + 8, -28 * sg, 'start'], [R - 8, -14 * sg, 'end'], [R + 8, 14 * sg, 'start']] : [[R + 8, yc, 'start'], [R - 8, yc, 'end'], [R + 8, yc + 14 * sg, 'start'], [R + 8, yc - 14 * sg, 'start'], [R - 8, yc + 14 * sg, 'end'], [R + 8, yc + 28 * sg, 'start']], fmt(tv), { fill: ORANJE, 'font-weight': 700 }, L.proj);
+      }
+    },
+    why: () => {
+      const parts = [];
+      if (steps.length) parts.push(steps.join(' → ') + '.');
+      if (q === 1) parts.push(`${deg(r)} ligt al in het eerste kwadrant.`);
+      parts.push(`<b>${fnLine(fn)}</b>${rel ? ` (${rel.name.toLowerCase()})` : ''}.`);
+      parts.push(others.map(fnLine).join(' · ') + '.');
+      parts.push(`M ligt in kwadrant ${QUAD[q - 1]}: daar is sin ${SIGNS[q][0]}, cos ${SIGNS[q][1]} en tan ${SIGNS[q][2]}.`);
+      return parts.join(' ');
+    },
+    answer: () => `${fn} ${deg(angle)} → ${neg ? '−' : ''}${fn} ${deg(beta)}`,
+  };
+}
+const TAN6 = a => Math.abs(tanOf(a)) <= 1.4;
+function genHerleid() {   // 10× herleiden: 4 bijzondere hoeken, 3 willekeurige, 3 buiten [0°, 360°); sin/cos/tan rouleren
+  const spec = { sin: [120, 135, 150, 210, 225, 240, 300, 315, 330], cos: [120, 135, 150, 210, 225, 240, 300, 315, 330], tan: [135, 150, 210, 225, 315, 330] };
+  const arb = fn => ARB.filter(a => quadrant(a) > 1 && (fn !== 'tan' || TAN6(a)));
+  const outside = fn => [495, -120, 690, -225, 828, -150, 1305, 700, -170].filter(a => fn !== 'tan' || TAN6(norm(a)));
+  const fns = shuffle(['sin', 'cos', 'tan']), used = new Set(), qs = [];
+  for (let i = 0; i < 10; i++) {
+    const fn = fns[i % 3], a = rnd((i < 4 ? spec[fn] : i < 7 ? arb(fn) : outside(fn)).filter(x => !used.has(norm(x))));
+    used.add(norm(a)); qs.push(qHerleid(fn, a));
+  }
+  return shuffle(qs);
+}
+
+// ---------- reeksen per level ----------
+const okSeg = a => Math.abs(Math.cos(rad(a))) >= 0.34 && Math.abs(Math.sin(rad(a))) >= 0.34;
+function genPunt(level) {
+  let qs;
+  if (level === 1) {
+    const sp = [1, 2, 3, 4].map(q => rnd(SPECIAL.filter(a => quadrant(a) === q)));
+    sp.push(...sampleDistinct(SPECIAL.filter(a => !sp.includes(a)), 2));
+    const ar = [1, 2, 3, 4].map(q => rnd(ARB.filter(a => quadrant(a) === q)));
+    qs = [...sp, ...ar].map(a => qPunt(a, 1));
+  } else {
+    const base = SPECIAL.filter(a => a > 0);
+    const negS = sampleDistinct(base.map(a => -a), 2), negA = sampleDistinct(ARB.map(a => -a), 2);
+    const one = sampleDistinct([...base, ...ARB], 3).map(a => 360 + a);
+    const ks = sampleDistinct([2, 3, -2, -3], 3), xs = sampleDistinct([...base, ...ARB], 3);
+    const multi = ks.map((k, i) => k * 360 + xs[i]);
+    qs = [...negS, ...negA, ...one, ...multi].map(a => qPunt(a, 2));
+  }
+  return shuffle(qs);
+}
+function genSinCos() {
+  const pool = [...SPECIAL, ...ARB].filter(okSeg), angles = sampleDistinct(pool, 6);
+  const segs = shuffle(['cos', 'sin', 'cos', 'sin', 'cos', 'sin']).map((fn, i) => qSeg(fn, angles[i]));
+  const twees = shuffle(['sin', 'cos', 'sin', 'cos']).map(fn => qTwee(fn));
+  return shuffle([...segs, ...twees]);
+}
+function genSpiegel() {
+  const out = [];
+  for (const rel of RELS) { const pool = rel.key === '90-a' ? ALPHAS.filter(a => a !== 45) : ALPHAS; for (const alpha of sampleDistinct(pool, 2)) out.push(qSpiegel(rel, alpha)); }
+  return shuffle(out);
+}
+function genTan() {
+  const sp = [[30, 45, 60], [120, 135, 150], [210, 225, 240], [300, 315, 330]].map(q => rnd(q));
+  const zero = rnd([0, 180]);
+  const ar = [];
+  for (const a of shuffle(ARB.filter(TAN_OK))) { if (ar.length < 2 && !ar.some(b => quadrant(b) === quadrant(a))) ar.push(a); }
+  const twees = [qTanTwee(rnd([1, -1, Math.sqrt(3), -Math.sqrt(3) / 3, Math.sqrt(3) / 3, -Math.sqrt(3)])), qTanTwee(rnd([0.5, -0.5, 0.8, -0.8, 1.3, -1.3]))];
+  return shuffle([...sp, zero, ...ar].map(a => qTan(a)).concat(twees, [qTanNiet()]));
+}
+const LEVELS = [
+  { n: 1, name: 'Beeldpunt', desc: 'Waar ligt het beeldpunt van een hoek tussen 0° en 360°?', gen: () => genPunt(1) },
+  { n: 2, name: 'Draaien maar', desc: 'Negatieve hoeken en meer dan één draai: waar komt het beeldpunt? (hoofdwaarde)', gen: () => genPunt(2) },
+  { n: 3, name: 'Sinus & cosinus', desc: 'cos = x-coördinaat (rood), sin = y-coördinaat (groen). Welke hoeken horen bij een waarde?', gen: genSinCos },
+  { n: 4, name: 'Tangenslijn', desc: 'De tangens aflezen op de raaklijn in E(1, 0): verleng de rechte OM tot ze snijdt.', gen: genTan },
+  { n: 5, name: 'Spiegels', desc: 'Verwante hoeken: −α, 180° − α, 180° + α, 90° − α en 90° + α.', gen: genSpiegel },
+  { n: 6, name: 'Herleiden', desc: 'Herleiden naar het eerste kwadrant in drie stappen: verwante hoeken kiezen, scherpe hoek tikken, teken kiezen.', gen: genHerleid },
+];
+
+// ---------- spelverloop ----------
+const S = { timer: store.get('timer') === '1', level: null, round: [], idx: 0, score: 0, streak: 0, answered: false, results: [], firstPts: 0 };
+const clock = { id: null, t0: 0 };
+function show(id) { for (const s of ['s-start', 's-play', 's-end']) $(s).classList.toggle('hidden', s !== id); window.scrollTo(0, 0); }
+function renderStart() {
+  $('levels').innerHTML = LEVELS.map(lv => {
+    const best = +(store.get('best-' + lv.n) || 0);
+    return lv.locked
+      ? `<div class="lvl locked"><span class="n">${lv.n}</span><span><b>${lv.name}</b><small>${lv.desc}</small><small style="color:var(--rood)">Volgt in een volgende versie</small></span></div>`
+      : `<button class="lvl" onclick="startLevel(${lv.n})"><span class="n">${lv.n}</span><span><b>${lv.name}</b><small>${lv.desc}</small>${best ? `<span class="best">Beste score: ${best}/100</span>` : ''}</span></button>`;
+  }).join('');
+  $('t-uit').classList.toggle('on', !S.timer); $('t-aan').classList.toggle('on', S.timer);
+}
+function startTimer() {
+  stopTimer(); if (!S.timer) return;
+  const bar = $('tbar'), fill = bar.querySelector('i'); bar.style.display = 'block'; fill.style.width = '100%';
+  clock.t0 = performance.now();
+  clock.id = setInterval(() => {
+    const p = 1 - (performance.now() - clock.t0) / (TSEC * 1000);
+    fill.style.width = Math.max(0, p * 100) + '%';
+    if (p <= 0) { stopTimer(); finish({ type: 'time' }, S.round[S.idx]); }
+  }, 100);
+}
+function stopTimer() { if (clock.id) clearInterval(clock.id); clock.id = null; $('tbar').style.display = 'none'; }
+function setLevelUI(n) {   // per level: beelduitsnede, aslabel en legende
+  const tall = n === 4 || n === 6;   // levels met de raaklijn: hogere figuur
+  document.body.classList.toggle('l4', tall);
+  svg.setAttribute('viewBox', tall ? '-180 -226 360 452' : '-180 -180 360 360');
+  const ux = svg.querySelector('.ux'); if (ux) ux.style.display = tall ? 'none' : '';
+  $('legend').innerHTML = n === 4
+    ? '<span><i style="background:#374151"></i>beeldpunt M</span><span><i style="background:#6b7280"></i>raaklijn in E(1, 0)</span><span><i style="background:#f7931e"></i>tangens</span>'
+    : n === 6
+      ? '<span><i style="background:#374151"></i>beeldpunt M</span><span><i style="background:#4c8077"></i>M′ = scherpe hoek</span><span><i style="background:#f7931e"></i>tangens</span>'
+      : '<span><i style="background:#e53013"></i>cos = x</span><span><i style="background:#4c8077"></i>sin = y</span><span><i style="background:#f7931e"></i>beeldpunt M</span>';
+}
+function startLevel(n) {
+  const lv = LEVELS[n - 1];
+  Object.assign(S, { level: n, round: lv.gen(), idx: 0, score: 0, streak: 0, results: [], firstPts: 0 });
+  $('pname').innerHTML = `${lv.name} <small>Level ${n} · ${NQ} vragen</small>`;
+  show('s-play'); setLevelUI(n); next();
+}
+function next() {
+  const q = S.round[S.idx];
+  S.answered = false; S.firstPts = 0; clearLayers();
+  nextBtn.classList.remove('show'); nextBtn.textContent = S.idx === NQ - 1 ? 'Resultaat' : 'Volgende';
+  $('idx').textContent = S.idx + 1; $('score').textContent = S.score; $('streak').textContent = S.streak;
+  setPrompt(q);
+  hint(q.hint || 'Tik op de cirkel om te antwoorden.');
+  if (q.setup) q.setup();
+  startTimer();
+}
+function setPrompt(q) { qEl.innerHTML = q.prompt + (q.sub ? `<span class="h">${q.sub}</span>` : ''); }
+function optsHTML(q) {   // keuzevraag: knoppen A/B/C onder de uitleg
+  const o = q && q.options ? q.options() : null;
+  return o ? `<div class="opts">${o.map((c, i) => `<button type="button" class="opt" data-i="${i}"><span class="k">${'ABC'[i]}</span><span>${c.h}</span></button>`).join('')}</div>` : '';
+}
+function hint(t) { fbEl.className = 'fb'; fbEl.innerHTML = `<span style="color:#6b7280">${t}</span>` + optsHTML(S.round[S.idx]); }
+function resolve(res, q) {
+  if (res.ignore) return hint(res.ignore);
+  if (res.partial) {   // tussenstap: punten bijtellen, volgende stap tonen
+    const pts = res.pts !== undefined ? res.pts : (res.dd <= 1 ? 5 : 4);
+    S.firstPts += pts; S.score += pts; $('score').textContent = S.score;
+    setPrompt(q);
+    fbEl.className = 'fb ' + (res.cls || 'ok'); fbEl.innerHTML = `<b>${res.partial}</b>` + optsHTML(q);
+    startTimer();
+    return;
+  }
+  finish(res, q);
+}
+function finish(res, q) {
+  stopTimer(); S.answered = true;
+  const prev = S.firstPts; S.firstPts = 0;
+  const two = q.kind === 'twee' || q.two === true, unit = two ? 5 : 10, cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  let pts = 0, cls = 'bad', head = '';
+  if (res.type === 'time') head = `Tijd voorbij. ${q.kind === 'seg' ? 'De juiste plaats is nu aangeduid.' : cap(q.goal) + ` ${two ? 'liggen' : 'ligt'} hier.`}`;
+  else if (res.dd !== undefined) {
+    const d = res.offStr || Math.round(res.dd) + '°', where = res.tapStr || `≈ ${deg(Math.round(norm(res.t)))}`;
+    if (res.dd <= 1) { pts = unit; cls = 'ok'; head = two ? (q.doneText || 'Juist! Beide beeldpunten gevonden.') : 'Juist! Precies goed.'; }
+    else if (res.dd <= TOL) { pts = Math.round(unit * 0.8); cls = 'ok'; head = two ? `Juist! Beide beeldpunten gevonden (je zat ${d} naast).` : q.kind === 'tan' ? `Juist! Je zat ${d} naast op de raaklijn.` : `Juist! Je zat ${d} naast het beeldpunt.`; }
+    else if (res.dd <= NEAR) { pts = Math.round(unit * 0.4); cls = 'near'; head = `Bijna — je zat ${d} naast. ${cap(q.goal)} ${two ? 'liggen' : 'ligt'} hier.`; }
+    else head = `Fout — je tikte op ${where}. ${cap(q.goal)} ${two ? 'liggen' : 'ligt'} hier.` + (res.note ? ' ' + res.note : '');
+  } else if (res.ok !== undefined) { pts = unit; cls = 'ok'; head = 'Juist!' + (res.ok ? ' ' + res.ok : ''); }
+  else if (res.final !== undefined) { pts = res.pts; cls = res.cls; head = res.final; }
+  else { cls = prev ? 'near' : 'bad'; head = res.bad || 'Fout.'; }
+  S.streak = cls === 'ok' ? S.streak + 1 : 0;
+  S.score += pts;
+  S.results.push({ pts: prev + pts, max: 10, q });
+  $('score').textContent = S.score; $('streak').textContent = S.streak;
+  if (q.reveal) q.reveal();
+  fbEl.className = 'fb ' + cls; fbEl.innerHTML = `<b>${head}</b><div class="why">${q.why()}</div>`;
+  nextBtn.classList.add('show');
+}
+function showEnd() {
+  stopTimer();
+  const lv = LEVELS[S.level - 1], sc = S.score, best = +(store.get('best-' + S.level) || 0);
+  if (sc > best) store.set('best-' + S.level, sc);
+  $('etitle').textContent = `Level ${S.level} · ${lv.name}`;
+  $('escore').textContent = sc;
+  $('edots').innerHTML = S.results.map(r => `<span class="${r.pts >= 0.8 * r.max ? 'ok' : r.pts >= 0.4 * r.max ? 'near' : ''}">${r.pts}</span>`).join('');
+  let note = sc >= 90 ? 'Scherp! Je vindt elke juiste plaats zonder te aarzelen.' : sc >= 70 ? 'Goed bezig. Speel de ronde nog eens en mik op de bijzondere hoeken.' : sc >= 50 ? 'Al een goed begin. Kijk na elke tik naar de tekening en de uitleg, en probeer opnieuw.' : 'Dit level vraagt nog wat oefening. Begin eventueel met een vroeger level en kijk goed naar de uitleg na elke tik.';
+  if (best && sc > best) note += ' Nieuw record!';
+  $('enote').textContent = note;
+  const missed = S.results.filter(r => r.pts < r.max);
+  $('emiss').innerHTML = missed.length ? '<li style="list-style:none;margin-left:-18px"><b>Nog oefenen:</b></li>' + missed.map(r => `<li>${r.q.answer()}</li>`).join('') : '<li style="list-style:none;margin-left:-18px"><b>Alle vragen goed, knap!</b></li>';
+  show('s-end');
+}
+
+svg.addEventListener('pointerdown', ev => {
+  if (S.answered || $('s-play').classList.contains('hidden')) return;
+  ev.preventDefault();
+  const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse()), q = S.round[S.idx];
+  if (!q.free && q.kind !== 'seg' && q.kind !== 'tan' && (Math.hypot(p.x, p.y) < 0.55 * R || Math.hypot(p.x, p.y) > 1.45 * R)) return hint('Tik op de cirkel zelf, niet binnenin of erbuiten.');
+  resolve(q.check(p.x, p.y), q);
+});
+nextBtn.addEventListener('click', () => { if (S.idx < NQ - 1) { S.idx++; next(); } else showEnd(); });
+fbEl.addEventListener('click', e => {   // keuzeknoppen van een tussenstap
+  const b = e.target.closest('button.opt'); if (!b || S.answered) return;
+  const q = S.round[S.idx]; if (!q.choose) return;
+  resolve(q.choose(+b.dataset.i), q);
+});
+$('stop').addEventListener('click', () => { stopTimer(); show('s-start'); renderStart(); });
+$('again').addEventListener('click', () => startLevel(S.level));
+$('tolevels').addEventListener('click', () => { show('s-start'); renderStart(); });
+$('t-uit').addEventListener('click', () => { S.timer = false; store.set('timer', '0'); renderStart(); });
+$('t-aan').addEventListener('click', () => { S.timer = true; store.set('timer', '1'); renderStart(); });
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && !$('s-play').classList.contains('hidden') && nextBtn.classList.contains('show') && !(document.activeElement && document.activeElement.tagName === 'BUTTON')) { e.preventDefault(); nextBtn.click(); }
+});
+renderStart();
+</script>
+</body>
+</html>
