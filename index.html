@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiskunde-games — interactieve oefenspellen</title>
+<meta name="description" content="Interactieve oefenspellen voor de wiskundeles (4e secundair): onder andere Cirkelwijs, de goniometrische cirkel in zes levels.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-62 -62 124 124'%3E%3Ccircle r='54' fill='%23fee4cc'/%3E%3Ccircle r='42' fill='none' stroke='%23e53013' stroke-width='6'/%3E%3Cline x1='0' y1='0' x2='27' y2='-32' stroke='%23e53013' stroke-width='6'/%3E%3Ccircle cx='27' cy='-32' r='8' fill='%23e53013'/%3E%3C/svg%3E">
+<style>
+  :root { --rood:#e53013; --groen:#4c8077; --oranje:#f7931e; --creme:#fee4cc; --ink:#1f2937; --mute:#6b7280; --lijn:#e5e7eb; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:#f8fafc; line-height:1.5; -webkit-text-size-adjust:100%; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 16px 32px; }
+  .eyebrow { color:var(--mute); font-size:.85rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; margin:0 0 4px; }
+  h1 { font-size: 2.1rem; margin: 0 0 6px; letter-spacing:-.02em; line-height:1.15; }
+  h1 span { color:var(--rood); }
+  .lead { color:var(--mute); font-size:1.05rem; margin: 0 0 26px; max-width: 46em; }
+  h2 { font-size: 1.3rem; margin: 0 0 4px; }
+  .topic > p { color:var(--mute); margin: 0 0 14px; }
+  .topic { margin-bottom: 34px; }
+  .games { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:14px; }
+  .card { display:flex; gap:24px; align-items:center; background:#fff; border:1.5px solid var(--lijn); border-radius:16px; padding:20px; color:inherit; text-decoration:none; transition: transform .12s, border-color .12s; }
+  .card:hover, .card:focus-visible { transform: translateY(-2px); border-color:var(--rood); outline:none; }
+  .card svg { flex:none; width:clamp(104px, 17vw, 176px); height:auto; aspect-ratio:1; }
+  .card > div { min-width:0; max-width:36em; }
+  .card h3 { margin:0; font-size:1.35rem; line-height:1.25; }
+  .card .tag { color:var(--groen); font-weight:700; font-size:.9rem; margin: 0 0 6px; }
+  .card p { margin: 0 0 12px; font-size:.98rem; }
+  .lv { list-style:none; margin:0 0 14px; padding:0; display:flex; flex-wrap:wrap; gap:6px 12px; font-size:.85rem; color:var(--ink); }
+  .lv li { display:flex; align-items:center; gap:6px; white-space:nowrap; }
+  .lv i { width:20px; height:20px; border-radius:50%; background:var(--creme); color:var(--rood); font-weight:800; font-style:normal; font-size:.74rem; display:grid; place-items:center; }
+  .btn { display:inline-block; font-weight:700; border-radius:12px; padding:9px 18px; background:var(--rood); color:#fff; font-size:.95rem; }
+  .card:hover .btn { background:#c9260e; }
+  .how { background:#fff; border:1px solid var(--lijn); border-radius:16px; padding:14px 18px; font-size:.95rem; margin: 0 0 28px; }
+  .how b { color:var(--rood); }
+  footer { color:var(--mute); font-size:.85rem; border-top:1px solid var(--lijn); padding-top:14px; margin-top: 8px; }
+  footer a { color:var(--ink); }
+  @media (max-width: 640px) {
+    .card { flex-direction:column; align-items:flex-start; gap:14px; }
+    .card svg { width:96px; }
+  }
+  @media (max-width: 440px) {
+    h1 { font-size: 1.7rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Voor de wiskundeles · 4e secundair</p>
+    <h1>Wiskunde<span>-games</span></h1>
+    <p class="lead">Oefen wiskunde door te spelen. Kies een spel, tik het antwoord aan en krijg bij elke vraag uitleg met de tekening. Werkt op laptop, tablet en telefoon, zonder installatie.</p>
+  </header>
+  <main>
+    <div class="how"><b>Zo werkt het:</b> elk spel bestaat uit levels van tien vragen. Je antwoordt door op de figuur te tikken of een antwoord te kiezen. Je beste score wordt in je browser bewaard.</div>
+    <section class="topic" aria-labelledby="t-goniometrie">
+      <h2 id="t-goniometrie">Goniometrie</h2>
+      <p>Goniometrische getallen en verwante hoeken op de goniometrische cirkel.</p>
+      <div class="games">
+        <a class="card" href="Goniometrie/cirkelwijs.html">
+          <svg viewBox="-62 -62 124 124" aria-hidden="true" focusable="false">
+            <line x1="-55" y1="0" x2="55" y2="0" stroke="#cbd5e1" stroke-width="1.5"/>
+            <line x1="0" y1="-55" x2="0" y2="55" stroke="#cbd5e1" stroke-width="1.5"/>
+            <circle r="46" fill="none" stroke="#1f2937" stroke-width="2"/>
+            <line x1="0" y1="0" x2="29.6" y2="-35.2" stroke="#e53013" stroke-width="2.5"/>
+            <line x1="0" y1="0" x2="29.6" y2="0" stroke="#f7931e" stroke-width="4"/>
+            <line x1="29.6" y1="0" x2="29.6" y2="-35.2" stroke="#4c8077" stroke-width="3"/>
+            <circle cx="29.6" cy="-35.2" r="4.5" fill="#e53013"/>
+          </svg>
+          <div>
+            <h3>Cirkelwijs</h3>
+            <p class="tag">De goniometrische cirkel</p>
+            <p>Leer weten waar je de goniometrische getallen vindt op de goniometrische cirkel, en krijg inzicht in sinus, cosinus, tangens en de verwante hoeken.</p>
+            <ol class="lv">
+              <li><i>1</i>Beeldpunt</li>
+              <li><i>2</i>Draaien maar</li>
+              <li><i>3</i>Sinus &amp; cosinus</li>
+              <li><i>4</i>Tangenslijn</li>
+              <li><i>5</i>Spiegels</li>
+              <li><i>6</i>Herleiden</li>
+            </ol>
+            <span class="btn">Speel Cirkelwijs</span>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+  <footer>Losse HTML-bestanden zonder reclame of account. Broncode: <a href="https://github.com/ManuelVanDyck/wiskunde-games">github.com/ManuelVanDyck/wiskunde-games</a>.</footer>
+</div>
+</body>
+</html>

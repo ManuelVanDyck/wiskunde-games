@@ -2,6 +2,8 @@
 
 Interactieve HTML-spellen voor de wiskundeles (4e secundair). Elk spel is één zelfstandig bestand: open het in een browser, geen installatie of internet nodig. Werkt op laptop, tablet en telefoon.
 
+**Speel online:** https://manuelvandyck.github.io/wiskunde-games/
+
 ## Spellen
 
 | Map | Spel | Leerstof | Bestand |
@@ -25,4 +27,4 @@ De opbouw volgt hoofdstuk 1 van de cursus goniometrie (VBTL 4 D5, meetkunde). Ha
 
 ## Een spel toevoegen
 
-Maak per leerstof een map met daarin het HTML-bestand, en voeg een rij toe aan de tabel hierboven. Houd elk spel in één bestand zonder externe afhankelijkheden.
+Maak per leerstof een map met daarin het HTML-bestand, voeg een rij toe aan de tabel hierboven en een kaart op de landingspagina (`index.html`). Houd elk spel in één bestand zonder externe afhankelijkheden. De site wordt automatisch gepubliceerd via GitHub Pages (tak `main`, zonder Jekyll dankzij `.nojekyll`).
