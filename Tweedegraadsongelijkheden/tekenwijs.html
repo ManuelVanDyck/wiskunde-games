@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tekenwijs — tweedegraadsongelijkheden oplossen in vier stappen</title>
+<style>
+  :root { --rood:#e53013; --groen:#4c8077; --oranje:#f7931e; --creme:#fee4cc; --ink:#1f2937; --mute:#6b7280; --lijn:#e5e7eb; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:#f8fafc; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 12px 14px 20px; }
+  h1 { font-size: 1.6rem; margin: 6px 0 2px; letter-spacing:-0.01em; }
+  h1 span { color:var(--rood); }
+  h2 { margin:0 0 4px; font-size:1.25rem; }
+  .sub { color:var(--mute); font-size:.95rem; margin:0 0 12px; }
+  .btn { font:inherit; font-weight:700; border:0; border-radius:12px; padding:10px 18px; cursor:pointer; background:var(--rood); color:#fff; }
+  .btn.sec { background:#fff; color:var(--ink); border:1.5px solid var(--lijn); font-weight:600; }
+  .card { background:#fff; border:1px solid var(--lijn); border-radius:16px; padding:12px 14px; line-height:1.6; }
+  /* startscherm */
+  .levels { display:grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap:10px; margin-bottom:12px; }
+  .lvl { text-align:left; font:inherit; color:inherit; background:#fff; border:1.5px solid var(--lijn); border-radius:16px; padding:12px 14px; display:flex; gap:12px; align-items:flex-start; transition: transform .12s, border-color .12s; cursor:pointer; }
+  button.lvl:hover { transform: translateY(-2px); border-color:var(--rood); }
+  .lvl .n { width:34px; height:34px; border-radius:50%; background:var(--creme); color:var(--rood); font-weight:800; display:grid; place-items:center; flex:none; }
+  .lvl > span:last-child { min-width:0; overflow-wrap:anywhere; hyphens:auto; }
+  .lvl b { display:block; font-size:1rem; line-height:1.3; }
+  .lvl small { color:var(--mute); display:block; line-height:1.5; margin-top:3px; }
+  .lvl .best { color:var(--groen); font-weight:700; font-size:.85rem; margin-top:4px; display:block; }
+  .setting { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .setting .sw { display:inline-flex; border:1.5px solid var(--lijn); border-radius:10px; overflow:hidden; }
+  .setting .sw button { font:inherit; font-weight:600; padding:6px 12px; border:0; background:#fff; color:var(--mute); cursor:pointer; }
+  .setting .sw button.on { background:var(--groen); color:#fff; }
+  /* speelscherm */
+  .top { display:flex; align-items:center; justify-content:space-between; gap:8px 14px; margin-bottom:8px; flex-wrap:wrap; }
+  .top .name { font-weight:700; }
+  .stats { display:flex; gap:14px; font-size:.9rem; color:var(--mute); margin-left:auto; }
+  .stats b { color:var(--ink); font-size:1.05rem; }
+  .stats .tc { color:var(--ink); font-weight:700; font-variant-numeric: tabular-nums; }
+  .grid { display:grid; grid-template-columns: minmax(0, 1fr); gap:8px; }
+  .stage { background:#fff; border:1px solid var(--lijn); border-radius:16px; padding:4px; }
+  svg#c { width:100%; height:auto; display:block; touch-action: manipulation; user-select:none; -webkit-user-select:none; }
+  .q { background:var(--creme); border-radius:14px; padding:10px 14px; line-height:1.4; }
+  .q .eq { font-size:1.45rem; font-weight:700; }
+  .q .st { margin-top:4px; font-size:1rem; }
+  .q .st b { color:var(--rood); font-weight:700; }
+  .q .h { display:block; font-size:.86rem; color:var(--mute); margin-top:2px; }
+  .work { margin-top:6px; font-size:.92rem; line-height:1.55; color:#374151; }
+  .work .cap { font-size:.78rem; color:var(--mute); text-transform:uppercase; letter-spacing:.05em; }
+  .work > div { padding-left:10px; border-left:3px solid var(--oranje); margin-top:3px; }
+  .work > div.tbl { border-left-color: transparent; padding-left:4px; overflow-x:auto; }
+  .fr { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; line-height:1.05; font-size:.78em; margin:0 3px; }
+  .fr i { font-style:normal; padding:0 4px; }
+  .fr i:first-child { border-bottom:1.5px solid currentColor; }
+  .legend { display:flex; gap:14px; font-size:.82rem; color:var(--mute); margin-top:8px; flex-wrap:wrap; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:middle; }
+  .legend i.thick { width:16px; height:5px; border-radius:3px; background:var(--groen); }
+  /* antwoordzone */
+  .ans { margin-top:8px; }
+  .fields { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+  .fld { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:10px; border:1.5px solid var(--lijn); background:#fff; font-size:1.1rem; min-width:84px; min-height:40px; cursor:pointer; }
+  .fld.on { border-color:var(--rood); background:#fff7ed; }
+  .fld b { font-weight:700; min-width:1.2em; }
+  .fld .ph { color:#9ca3af; }
+  .pad { display:grid; grid-template-columns: repeat(5, 1fr); gap:6px; }
+  .pad button { font:inherit; font-size:1.15rem; font-weight:600; padding:0; height:44px; border-radius:10px; border:1.5px solid var(--lijn); background:#fff; color:var(--ink); cursor:pointer; display:grid; place-items:center; }
+  .pad button:hover, .pad button:focus-visible { border-color:var(--rood); outline:none; }
+  .pad button.fn { background:#f1f5f9; }
+  .pad button.ok { background:var(--rood); color:#fff; border-color:var(--rood); font-weight:800; }
+  .pad button svg { width:20px; height:14px; }
+  .tip { min-height:20px; font-size:.84rem; color:var(--mute); margin-top:6px; }
+  .gate { background:#fff; border:1.5px dashed var(--oranje); border-radius:14px; padding:12px 14px; margin-top:8px; }
+  .gate .gt { font-weight:800; font-size:.76rem; color:#b45309; text-transform:uppercase; letter-spacing:.06em; }
+  .gate .gp { margin:5px 0 10px; line-height:1.45; }
+  .case { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+  .case button { font:inherit; font-size:.86rem; font-weight:600; padding:7px 10px; border-radius:10px; border:1.5px solid var(--lijn); background:#fff; color:var(--ink); cursor:pointer; }
+  .case button.on { border-color:var(--rood); background:#fff7ed; }
+  .hintline { font-size:.9rem; color:var(--mute); margin:2px 0 10px; line-height:1.4; }
+  .tblwrap { overflow-x: auto; }
+  .done { margin-top: 2px; }
+  /* tekentabel */
+  table.tt { border-collapse: collapse; margin: 2px 0 10px; font-size: 1.05rem; color: var(--ink); }
+  table.tt td { padding: 3px 8px; text-align: center; white-space: nowrap; }
+  table.tt td.hdr { color: var(--mute); font-size: .9rem; padding-top: 0; }
+  table.tt td.lbl { text-align: left; font-weight: 600; padding-right: 14px; color: var(--ink); }
+  table.tt td.b { border-left: 1.5px solid #9ca3af; }
+  table.tt td.iv { min-width: 92px; }
+  table.tt td.sb { font-size: .7rem; color: var(--mute); padding-top: 0; padding-bottom: 0; line-height: 1.25; }
+  table.tt td.z { color: var(--mute); }
+  button.sg { width: 48px; height: 40px; font: inherit; font-size: 1.3rem; font-weight: 800; border-radius: 10px; border: 1.5px dashed #f7931e; background: #fff; color: var(--ink); cursor: pointer; }
+  button.sg.on { border-style: solid; background: #fff7ed; }
+  /* feedback */
+  .fb { min-height: 76px; border-radius:14px; padding:10px 14px; margin-top:8px; font-size:.96rem; line-height:1.45; border:1.5px solid var(--lijn); background:#fff; }
+  .fb.ok { background:#ecfdf5; border-color:#a7f3d0; }
+  .fb.near { background:#fff7ed; border-color:#fed7aa; }
+  .fb.bad { background:#fef2f2; border-color:#fecaca; }
+  .fb .why { color:#374151; margin-top:5px; }
+  .go { display:none; margin:10px 0 0; }
+  .go.show { display:inline-block; }
+  .opts { display:grid; gap:7px; margin-top:8px; }
+  .opt { display:flex; align-items:center; gap:10px; text-align:left; padding:7px 12px; border-radius:10px; border:1.5px solid var(--lijn); background:#fff; font:inherit; font-size:1rem; color:var(--ink); cursor:pointer; }
+  .opt:hover, .opt:focus-visible { border-color:#b45309; background:#f8fafc; outline:none; }
+  .opt .k { flex:none; width:24px; height:24px; border-radius:50%; background:#eef2ff; color:#3730a3; font-weight:700; font-size:.8rem; display:grid; place-items:center; }
+  /* eindscherm */
+  .end .score { font-size:2.4rem; font-weight:800; color:var(--rood); line-height:1.1; }
+  .end .score small { font-size:1rem; color:var(--mute); font-weight:500; }
+  .dots { display:flex; gap:6px; flex-wrap:wrap; margin:12px 0; }
+  .dots span { width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-size:.8rem; font-weight:700; background:#e5e7eb; color:var(--mute); }
+  .dots span.ok { background:#d1fae5; color:#065f46; }
+  .dots span.near { background:#ffedd5; color:#9a3412; }
+  .miss { margin:0 0 14px; padding-left:18px; font-size:.92rem; line-height:1.5; }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; }
+  .hidden { display:none !important; }
+  svg .hit { cursor: pointer; }
+  @media (max-width: 859px) {
+    .long { display:none; } .work > div { margin-top:2px; } .work .cap { display:none; }
+    table.tt { font-size:1rem; } table.tt td { padding:2px 6px; } table.tt td.iv { min-width:64px; } button.sg { width:44px; }
+    .q { padding:8px 12px; } .q .eq { font-size:1.25rem; } .work { font-size:.8rem; line-height:1.35; } .legend { gap:10px; font-size:.78rem; } .stats { gap:10px; } .top .name { display:none; }
+    .fb { min-height:60px; padding:8px 12px; font-size:.92rem; line-height:1.38; } .gate { padding:10px 12px; } .gate .gp { margin:4px 0 8px; } .q .h { font-size:.82rem; } .pad button { height:40px; } .tip { min-height:16px; } .fr { font-size:.68em; margin:0 2px; } .fr i { padding:0 3px; } .work > div { padding-left:8px; }
+    .work { font-size:.78rem; line-height:1.3; } .wrap { padding-top:8px; } .top { margin-bottom:6px; } .grid { gap:6px; } .stage { padding:2px; } .legend { margin-top:4px; } .ans { margin-top:6px; } .fb { margin-top:6px; } .go { margin-top:6px; }
+  }
+  @media (min-width: 860px) {
+    .wrap { max-width: 980px; }
+    .grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+    .grid > * { min-width: 0; }
+    .side { position: sticky; top: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="s-start">
+    <h1>Teken<span>wijs</span></h1>
+    <p class="sub">Tweedegraadsongelijkheden oplossen in vier stappen · 4e jaar</p>
+    <div class="card" style="margin-bottom:12px">Elke ongelijkheid los je op <b>in stappen</b>, zoals in §2 en §3 van de cursus: <b>herleiden tot nul</b> → <b>nulwaarden</b> bepalen → <b>tekenverloop</b> in de tekentabel → <b>oplossingenverzameling</b> afleiden en op de getallenas voorstellen. Wat je moet berekenen, reken je eerst op je kladblad; daarna tik je het. Na elke stap krijg je uitleg over de misvatting, groeit de uitwerking en toont de figuur wat je net deed. Een reeks telt 10 vragen.</div>
+    <div class="levels" id="levels"></div>
+    <div class="card setting"><span>Tijdsklok (stopwatch per reeks)</span><span class="sw"><button id="t-uit">Uit</button><button id="t-aan">Aan</button></span></div>
+  </section>
+
+  <section id="s-play" class="hidden">
+    <div class="top">
+      <span class="name" id="pname"></span>
+      <span class="stats"><span id="tclock" class="tc hidden">0:00</span><span>Vraag <b id="idx">1</b>/10</span><span>Score <b id="score">0</b></span><span>Reeks <b id="streak">0</b></span></span>
+      <button class="btn sec" id="stop">Stop</button>
+    </div>
+    <div class="grid">
+      <div>
+        <div class="stage"><svg id="c" viewBox="-180 -150 360 330" aria-label="Parabool met de nulwaarden op de x-as en de getallenas"></svg></div>
+        <div class="legend" id="legend"><span><i style="background:#e53013"></i><span id="lg-par">parabool<span class="long"> met functievoorschrift</span> f(x) = ax² + bx + c</span></span><span class="long"><i style="background:#f7931e"></i>nulwaarden op de x-as</span><span><i class="thick"></i><span id="lg-sol">f(x) = 0</span></span></div>
+      </div>
+      <div class="side">
+        <div class="q" id="q"></div>
+        <div id="out">
+          <div class="ans" id="ans"></div>
+          <div class="fb" id="fb"></div>
+          <button class="btn go" id="next">Verder</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-end" class="hidden end">
+    <h2 id="etitle"></h2>
+    <div class="score"><span id="escore"></span><small> / 100</small></div>
+    <div class="dots" id="edots"></div>
+    <p class="sub" id="enote"></p>
+    <ul class="miss" id="emiss"></ul>
+    <div class="actions"><button class="btn" id="again">Nog eens</button><button class="btn sec" id="tolevels">Ander level</button></div>
+  </section>
+</div>
+
+<script>
+'use strict';
+// ---------- basis ----------
+const M = '−', SQ = '²', AR = '→', EQS = '⇔', EMPTY = '∅', MD = '·', INF = '∞', REAL = 'ℝ', UNION = '∪', SQRT = '√', APPX = '≈';
+const $ = id => document.getElementById(id);
+const shuffle = arr => arr.slice().sort(() => Math.random() - 0.5);
+const pick = (arr, n) => shuffle(arr).slice(0, n);
+window.addEventListener('error', e => { (window.__errs = window.__errs || []).push(String(e.message)); });
+
+// ---------- rationale getallen {n, d}, d > 0, vereenvoudigd; dec = aantal decimalen voor weergave ----------
+const gcd = (x, y) => { x = Math.abs(x); y = Math.abs(y); while (y) { [x, y] = [y, x % y]; } return x || 1; };
+const R = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; };
+const D = s => { const neg = /^[−-]/.test(s), [ip, fp = ''] = s.replace(/^[−-]/, '').split(','), r = R(parseInt(ip + fp, 10) * (neg ? -1 : 1), Math.pow(10, fp.length)); r.dec = fp.length; return r; };
+const rInt = v => R(Math.round(v * 1e6), 1e6);
+const rAdd = (p, q) => R(p.n * q.d + q.n * p.d, p.d * q.d);
+const rSub = (p, q) => R(p.n * q.d - q.n * p.d, p.d * q.d);
+const rMul = (p, q) => R(p.n * q.n, p.d * q.d);
+const rDiv = (p, q) => q.n === 0 ? null : R(p.n * q.d, p.d * q.n);
+const rNeg = p => { const r = R(-p.n, p.d); if (p.dec) r.dec = p.dec; return r; };
+const rEq = (p, q) => p.n === q.n && p.d === q.d;
+const rNum = p => p.n / p.d;
+const rAbs = p => { const r = R(Math.abs(p.n), p.d); if (p.dec) r.dec = p.dec; return r; };
+const rSqrt = p => { if (p.n < 0) return null; const a = Math.sqrt(p.n), b = Math.sqrt(p.d); return Number.isInteger(a) && Number.isInteger(b) ? R(a, b) : null; };
+const rKey = p => p.n + '/' + p.d;
+const rStr = p => p.dec ? (p.n < 0 ? M : '') + (Math.abs(p.n) / p.d).toFixed(p.dec).replace('.', ',') : (p.n < 0 ? M : '') + Math.abs(p.n) + (p.d === 1 ? '' : '/' + p.d);
+const rHTML = p => (p.d === 1 || p.dec) ? rStr(p) : `<span class="fr"><i>${p.n < 0 ? M : ''}${Math.abs(p.n)}</i><i>${p.d}</i></span>`;
+const paren = p => p.n < 0 ? `(${rStr(p)})` : rStr(p);
+const fr = (n, d) => `<span class="fr"><i>${n}</i><i>${d}</i></span>`;
+const rDec = p => {   // rationale met noemer 2^i·5^j als kommagetal tonen
+  let d = p.d, i = 0, j = 0; while (d % 2 === 0) { d /= 2; i++; } while (d % 5 === 0) { d /= 5; j++; }
+  return d === 1 ? { ...p, dec: Math.max(i, j) } : p;
+};
+// een wortel tonen: geheel getal exact, anders afgerond op twee decimalen
+const fmtRoot = x => { const r = Math.round(x); return Math.abs(x - r) < 1e-9 ? (r < 0 ? M : '') + Math.abs(r) : (x < 0 ? M : '') + Math.abs(x).toFixed(2).replace('.', ',').replace(/,0$/, '').replace(/,(\d)0$/, ',$1'); };
+
+// ingetikte waarde "[−]cijfers[,cijfers][/cijfers]" → rationaal of null
+function parseIn(s) {
+  const m = s.match(/^(-?)(\d+)(?:,(\d*))?(?:\/(\d+))?$/);
+  if (!m) return null;
+  const ip = m[2], fp = m[3] || '', den = m[4] ? +m[4] : 1;
+  if (den === 0) return null;
+  return R(parseInt(ip + fp, 10) * (m[1] ? -1 : 1), den * Math.pow(10, fp.length));
+}
+
+// ---------- teksten ----------
+function term(coef, xpow, first) {
+  if (coef.n === 0) return '';
+  const sign = coef.n < 0 ? (first ? M : ` ${M} `) : (first ? '' : ' + ');
+  const a = rAbs(coef), cs = (xpow === 0 || !rEq(a, R(1))) ? rHTML(a) : '';
+  return sign + cs + (xpow === 2 ? 'x' + SQ : xpow === 1 ? 'x' : '');
+}
+const polyHTML = E => term(E.a, 2, true) + term(E.b, 1, !E.a.n) + term(E.c, 0, !E.a.n && !E.b.n);
+const coefHTML = (c, xpow, first) => term(c, xpow, first);   // voor veeltermen met meerdere factoren
+function polyArrHTML(P) {   // [c_n, …, c_0] → html
+  let out = '', first = true;
+  P.forEach((c, i) => { const xp = P.length - 1 - i; if (c.n === 0) return; out += term(c, xp > 2 ? xp : xp, first) + (xp > 2 ? (xp === 3 ? '³' : '⁴') : ''); first = false; });
+  return out;
+}
+
+// ---------- oplossen: kwadratische functies ----------
+function solve(E) {
+  const Dv = rSub(rMul(E.b, E.b), rMul(R(4), rMul(E.a, E.c))), an = rNum(E.a), bn = rNum(E.b), sd = Math.sqrt(Math.max(0, rNum(Dv)));
+  const xr = Dv.n < 0 ? [] : (sd < 1e-9 ? [-bn / (2 * an)] : [(-bn - sd) / (2 * an), (-bn + sd) / (2 * an)]).sort((p, q) => p - q);
+  if (Dv.n < 0) return { D: Dv, s: null, roots: [], xr, kind: 'none' };
+  const s = rSqrt(Dv), twoA = rMul(R(2), E.a), nb = rNeg(E.b);
+  if (!s) return { D: Dv, s: null, roots: [], xr, kind: 'irr' };
+  if (s.n === 0) return { D: Dv, s, roots: [rDiv(nb, twoA)], xr, kind: 'one' };
+  const rs = [rDiv(rSub(nb, s), twoA), rDiv(rAdd(nb, s), twoA)].sort((p, q) => rNum(p) - rNum(q));
+  return { D: Dv, s, roots: rs, xr, kind: 'two' };
+}
+const dOf = E => rDec(rSub(rMul(E.b, E.b), rMul(R(4), rMul(E.a, E.c))));
+const sqH = p => (p.n < 0 ? `(${rStr(p)})` : rStr(p)) + SQ;
+const dCalcH = E => `${sqH(E.b)} ${M} 4${MD}${paren(E.a)}${MD}${paren(E.c)}`;
+
+// ---------- veeltermen (voor producten van factoren) ----------
+const evalP = (P, x) => P.reduce((acc, c) => acc * x + rNum(c), 0);
+const derivP = P => P.slice(0, -1).map((c, i) => rMul(c, R(P.length - 1 - i)));
+const mulP = (A, B) => { const out = Array(A.length + B.length - 1).fill(0).map(() => R(0)); A.forEach((a, i) => B.forEach((b, j) => { out[i + j] = rAdd(out[i + j], rMul(a, b)); })); return out; };
+function numRoots(P, lo = -80, hi = 80, step = 0.05) {   // numerieke wortels van een veelterm met rationale coëfficiënten
+  const f = x => evalP(P, x), out = []; let px = lo, pv = f(lo);
+  for (let k = 1; k * step <= hi - lo + 1e-9; k++) {
+    const x = lo + k * step, v = f(x);
+    if (Math.abs(pv) < 1e-9) out.push(px);
+    else if (pv * v < 0) { let a = px, b = x; for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (f(a) * f(m) <= 0) b = m; else a = m; } out.push((a + b) / 2); }
+    px = x; pv = v;
+  }
+  if (Math.abs(pv) < 1e-9) out.push(px);
+  return out;
+}
+
+// ---------- tekening ----------
+const svg = $('c'), NS = 'http://www.w3.org/2000/svg';
+let BOX = { x: -180, y: -150, w: 360, h: 330 };
+const MG = { l: 36, r: 18, t: 18, b: 72 };
+let F = null, staticLines = [], avoidLines = [];
+const G = { P: null, roots: [], show: { par: false, dots: false, nl: false, sol: false }, solSel: null, pieces: [], solPts: [], q: null };   // wat er al getekend is
+const NL = { active: false, sel: null, onTap: null };   // getallenas als invoervlak
+function setBox() { const phone = innerWidth < 860; BOX = phone ? { x: -200, y: -110, w: 400, h: 230 } : { x: -180, y: -150, w: 360, h: 330 }; svg.setAttribute('viewBox', `${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}`); }
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
+function txt(x, y, s, attrs, parent) { const t = el('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': 11, fill: '#6b7280', ...attrs }, parent); t.textContent = s; return t; }
+function collides(r, boxes, m = 2) { return boxes.some(b => Math.min(r.right, b.right) + m > Math.max(r.left, b.left) && Math.min(r.bottom, b.bottom) + m > Math.max(r.top, b.top)); }
+function toScreenSegs() { const m = svg.getScreenCTM(); return staticLines.concat(avoidLines).map(([x1, y1, x2, y2]) => { const a = new DOMPoint(x1, y1).matrixTransform(m), b = new DOMPoint(x2, y2).matrixTransform(m); return [a.x, a.y, b.x, b.y]; }); }
+function segHitsRect([x1, y1, x2, y2], r, pad = 1.5) { const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 3)); for (let i = 0; i <= n; i++) { const x = x1 + (x2 - x1) * i / n, y = y1 + (y2 - y1) * i / n; if (x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad) return true; } return false; }
+function placeText(cands, s, attrs, parent) {
+  const t = txt(cands[0][0], cands[0][1], s, attrs, parent);
+  const segs = toScreenSegs(), crosses = r => segs.some(g => segHitsRect(g, r));
+  const boxes = [...svg.querySelectorAll('text')].filter(o => o !== t).map(o => o.getBoundingClientRect());
+  const sb = svg.getBoundingClientRect();
+  let fallback = null, insideCross = null, first = null;
+  for (const [x, y, an] of cands) {
+    t.setAttribute('x', x); t.setAttribute('y', y); t.setAttribute('text-anchor', an || 'middle');
+    const r = t.getBoundingClientRect();
+    if (r.left < sb.left || r.right > sb.right || r.top < sb.top || r.bottom > sb.bottom) continue;
+    if (!first) first = [x, y, an];
+    if (!collides(r, boxes)) { if (!crosses(r)) return t; if (!fallback) fallback = [x, y, an]; }
+    else if (!insideCross) insideCross = [x, y, an];
+  }
+  const pick = fallback || insideCross || first || cands[0];   // nooit buiten de tekening eindigen
+  t.setAttribute('x', pick[0]); t.setAttribute('y', pick[1]); t.setAttribute('text-anchor', pick[2] || 'middle');
+  return t;
+}
+function computeFrame(P, roots) {
+  const f = x => evalP(P, x);
+  const xs0 = roots.concat(numRoots(derivP(P)), [0]);
+  let xmin = Math.floor(Math.min(...xs0) - 1.2), xmax = Math.ceil(Math.max(...xs0) + 1.2);
+  while (xmax - xmin < 4) { xmin--; xmax++; }
+  xmin = Math.min(xmin, -1); xmax = Math.max(xmax, 1);   // de y-as (x = 0) moet steeds in beeld blijven, net als de x-as
+  let ymin, ymax;
+  if (P.length === 3) {   // parabool: kader zoals in Wortelwijs, met de top en de eindwaarden
+    const an = rNum(P[0]), bn = rNum(P[1]), cn = rNum(P[2]), xv = -bn / (2 * an), yv = an * xv * xv + bn * xv + cn;
+    const xs = roots.concat([xv]); xmin = Math.floor(Math.min(...xs) - 1.2); xmax = Math.ceil(Math.max(...xs) + 1.2);
+    while (xmax - xmin < 4) { xmin--; xmax++; }
+    xmin = Math.min(xmin, -1); xmax = Math.max(xmax, 1);
+    const up = an > 0, ends = Math.max(f(xmin), f(xmax), 0), depth = Math.abs(yv);
+    if (up) { ymin = Math.floor(Math.min(0, yv) - Math.max(1, 0.12 * depth)); ymax = Math.min(Math.max(1, Math.round(0.45 * ends), Math.ceil(yv + Math.max(1, 0.3 * depth))), Math.max(3, 6 * depth + 2)); }
+    else { ymax = Math.ceil(Math.max(0, yv) + Math.max(1, 0.12 * depth)); ymin = Math.max(Math.min(-1, -Math.max(1, Math.round(0.45 * ends)), Math.floor(yv - Math.max(1, 0.3 * depth))), -(Math.max(3, 6 * depth + 2))); }
+    if (ymax - ymin < 2) { ymax = ymin + 2; }
+  } else {   // hogere graad: wortels, toppen en nul, met beperkte hoogte
+    const ys = xs0.map(f), lo = Math.min(0, ...ys), hi = Math.max(0, ...ys), pad = Math.max(1, 0.12 * (hi - lo));
+    ymin = Math.min(-1, Math.floor(lo - pad)); ymax = Math.max(1, Math.ceil(hi + pad));   // de x-as blijft steeds in beeld
+    const maxSpan = 6 * (xmax - xmin); if (ymax - ymin > maxSpan) { const k = maxSpan / (ymax - ymin); ymin = Math.floor(ymin * k); ymax = Math.ceil(ymax * k); }
+  }
+  F = { xmin, xmax, ymin, ymax, sx: (BOX.w - MG.l - MG.r) / (xmax - xmin), sy: (BOX.h - MG.t - MG.b) / (ymax - ymin) };
+}
+const X = x => BOX.x + MG.l + (x - F.xmin) * F.sx;
+const Y = y => BOX.y + BOX.h - MG.b - (y - F.ymin) * F.sy;
+const tickStep = scale => [1, 2, 5, 10, 20, 50].find(s => s * scale >= 24) || 100;
+const yNL = () => BOX.y + BOX.h - 24;   // de getallenas
+function breakpoints() { return [F.xmin].concat(G.roots, [F.xmax]); }
+const rootNames = n => n === 1 ? ['x₁ = x₂'] : ['x₁', 'x₂', 'x₃', 'x₄'].slice(0, n);
+function drawAll(anim) {
+  svg.replaceChildren(); staticLines = []; avoidLines = [];
+  if (!G.P) return;
+  const sh = G.show, roots = G.roots; computeFrame(G.P, roots);
+  const f = x => evalP(G.P, x);
+  const x0 = X(0), y0 = Y(0), px0 = BOX.x + MG.l - 6, px1 = BOX.x + BOX.w - MG.r + 6, py0 = BOX.y + MG.t - 6, py1 = BOX.y + BOX.h - MG.b + 6;
+  el('rect', { x: px0, y: py0, width: px1 - px0, height: py1 - py0 }, el('clipPath', { id: 'plotclip' }, el('defs', {})));
+  const A = { stroke: '#374151', 'stroke-width': 1.5 };
+  el('line', { x1: px0, y1: y0, x2: px1, y2: y0, ...A }); staticLines.push([px0, y0, px1, y0]);
+  el('path', { d: `M${px1},${y0} l-9,-4.5 v9 z`, fill: '#374151' });
+  const hasY = F.xmin <= 0 && 0 <= F.xmax, showO = hasY && !roots.some(r => Math.abs(r) < 1e-9);
+  if (hasY) { el('line', { x1: x0, y1: py0, x2: x0, y2: py1, ...A }); staticLines.push([x0, py0, x0, py1]); el('path', { d: `M${x0},${py0} l-4.5,9 h9 z`, fill: '#374151' }); }
+  const tx = tickStep(F.sx), ty = tickStep(F.sy), up0 = rNum(G.P[0]) > 0;
+  for (let v = Math.ceil(F.xmin / tx) * tx; v <= F.xmax + 1e-9; v += tx) if (!hasY || Math.abs(v) > 1e-9) el('line', { x1: X(v), y1: y0 - 3.5, x2: X(v), y2: y0 + 3.5, stroke: '#374151', 'stroke-width': 1 });
+  if (hasY) for (let v = Math.ceil(F.ymin / ty) * ty; v <= F.ymax + 1e-9; v += ty) if (Math.abs(v) > 1e-9) el('line', { x1: x0 - 3.5, y1: Y(v), x2: x0 + 3.5, y2: Y(v), stroke: '#374151', 'stroke-width': 1 });
+  // grafiek: eerst de lijnen, dan de labels
+  let parPath = null;
+  if (sh.par) {
+    const N = 120, pts = [];
+    for (let i = 0; i <= N; i++) { const x = F.xmin + (F.xmax - F.xmin) * i / N; pts.push([X(x), Y(f(x))]); }
+    parPath = el('path', { d: 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' L'), fill: 'none', stroke: '#e53013', 'stroke-width': 2.6, 'stroke-linejoin': 'round', 'clip-path': 'url(#plotclip)' });
+    for (let i = 0; i < N; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; if (mx > px0 && mx < px1 && my > py0 && my < py1) avoidLines.push([pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]]); }
+  }
+  // het stuk van de grafiek waar de ongelijkheid klopt (dik groen), en de gesloten eindpunten
+  if (sh.par && sh.sol) {
+    for (const [lo, hi] of G.pieces) {
+      const a = Math.max(lo, F.xmin), b = Math.min(hi, F.xmax); if (b <= a) continue;
+      const N = 60, pts = []; for (let i = 0; i <= N; i++) { const x = a + (b - a) * i / N; pts.push([X(x), Y(f(x))]); }
+      el('path', { d: 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' L'), fill: 'none', stroke: '#4c8077', 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'clip-path': 'url(#plotclip)' });
+    }
+  }
+  // labels: asletters en O eerst, dan de tekens op de assen
+  const grey = { fill: '#374151', 'font-size': 12 };
+  placeText([[px1 - 1, y0 - 13, 'end'], [px1 - 10, y0 - 13, 'end'], [px1 - 1, y0 + 13, 'end']], 'x', { ...grey, 'font-style': 'italic' });
+  if (hasY) {
+    placeText([[x0 + 9, py0 + 9, 'start'], [x0 - 9, py0 + 9, 'end']], 'y', { ...grey, 'font-style': 'italic' });
+    if (showO) placeText([[x0 - 7, y0 - 9, 'end'], [x0 + 7, y0 - 9, 'start'], [x0 - 7, y0 + 12, 'end'], [x0 + 7, y0 + 12, 'start'], [x0 - 16, y0 - 9, 'end'], [x0 + 16, y0 - 9, 'start'], [x0 - 16, y0 + 12, 'end'], [x0 + 16, y0 + 12, 'start']], 'O', grey);
+  }
+  const tickAttr = { fill: '#6b7280', 'font-size': 10 };
+  for (let v = Math.ceil(F.xmin / tx) * tx; v <= F.xmax + 1e-9; v += tx) {
+    const r = Math.round(v * 100) / 100; if (hasY && Math.abs(r) < 1e-9) continue;
+    if (roots.some(rt => Math.abs(rt - r) < 0.011)) continue;
+    placeText([[X(r), y0 + 12, 'middle'], [X(r), y0 - 12, 'middle'], [X(r) - 6, y0 + 12, 'end'], [X(r) + 6, y0 + 12, 'start'], [X(r) - 6, y0 - 12, 'end'], [X(r) + 6, y0 - 12, 'start'], [X(r), y0 + 24, 'middle'], [X(r), y0 - 24, 'middle']], rStr(rInt(r)), tickAttr);
+  }
+  if (hasY) for (let v = Math.ceil(F.ymin / ty) * ty; v <= F.ymax + 1e-9; v += ty) {
+    const r = Math.round(v * 100) / 100; if (Math.abs(r) < 1e-9) continue;
+    if (Y(r) < BOX.y + MG.t + 6 || Y(r) > BOX.y + BOX.h - MG.b - 6) continue;
+    placeText([-6, 6].map(dx => [x0 + dx, Y(r), dx < 0 ? 'end' : 'start']).concat([-6, 6].map(dx => [x0 + dx, Y(r) - 11, dx < 0 ? 'end' : 'start']), [-6, 6].map(dx => [x0 + dx, Y(r) + 11, dx < 0 ? 'end' : 'start']), [-6, 6].map(dx => [x0 + dx, Y(r) - 22, dx < 0 ? 'end' : 'start']), [-6, 6].map(dx => [x0 + dx, Y(r) + 22, dx < 0 ? 'end' : 'start'])), rStr(rInt(r)), tickAttr);
+  }
+  // nulwaarden op de x-as (pas na de nulwaardenstap) met hun namen
+  if (sh.dots) {
+    for (const r of roots) el('circle', { cx: X(r), cy: y0, r: 5.5, fill: '#f7931e', stroke: '#fff', 'stroke-width': 1.5 });
+    if (sh.sol) for (const p of G.solPts) el('circle', { cx: X(roots[p]), cy: y0, r: 9, fill: 'none', stroke: '#4c8077', 'stroke-width': 3.5 });
+    const near = up0 ? 13 : -13, far = -near, names = rootNames(roots.length);
+    const c2 = (px, dy) => [[px - 8, y0 + dy, 'end'], [px + 8, y0 + dy, 'start'], [px, y0 + dy, 'middle']];
+    roots.forEach((r, i) => {   // dicht bij het roosterpunt, maar niet op de y-as (een nulwaarde 0 valt samen met die as)
+      const px = X(r), c3 = (dx, dy, an) => [px + dx, y0 + dy, an];
+      placeText([c3(-10, near, 'end'), c3(10, near, 'start'), c3(-10, far, 'end'), c3(10, far, 'start'), c3(-17, 2 * near, 'end'), c3(17, 2 * near, 'start'), c3(-17, 2 * far, 'end'), c3(17, 2 * far, 'start'), c3(-17, 4 * near, 'end'), c3(17, 4 * near, 'start'), c3(0, near, 'middle'), c3(0, 2 * near, 'middle'), c3(0, far, 'middle')], names[i], { fill: '#b45309', 'font-size': 12, 'font-weight': 700 });
+    });
+  }
+  if (sh.nl) drawNumberLine();
+  if (parPath && anim) {
+    const L = parPath.getTotalLength(); parPath.style.strokeDasharray = L; parPath.style.strokeDashoffset = L; const t0 = performance.now();
+    (function frame(now) { const p = Math.min(1, (now - t0) / 700), e = 1 - Math.pow(1 - p, 2); parPath.style.strokeDashoffset = L * (1 - e); if (p < 1) requestAnimationFrame(frame); })(t0);
+  }
+}
+function drawNumberLine() {
+  const y = yNL(), xa = BOX.x + MG.l, xb = BOX.x + BOX.w - MG.r, roots = G.roots, B = breakpoints();
+  el('line', { x1: xa, y1: y, x2: xb, y2: y, stroke: '#374151', 'stroke-width': 1.5 }); staticLines.push([xa, y, xb, y]);
+  el('path', { d: `M${xb + 6},${y} l-9,-4.5 v9 z`, fill: '#374151' });
+  placeText([[xb + 2, y - 13, 'end'], [xb + 12, y, 'middle'], [xb - 2, y - 13, 'end']], REAL, { fill: '#374151', 'font-size': 12 });
+  const sel = G.show.sol ? G.solSel : (NL.active ? NL.sel : null);
+  if (sel) for (const i of sel.segs) if (B[i + 1] > B[i]) el('line', { x1: X(B[i]), y1: y, x2: X(B[i + 1]), y2: y, stroke: '#4c8077', 'stroke-width': 6 });
+  roots.forEach((r, p) => {
+    const px = X(r), incl = sel && sel.pts.has(p), adj = sel && (sel.segs.has(p) || sel.segs.has(p + 1));   // nulwaarde p grenst aan stuk p (links) en stuk p + 1 (rechts)
+    if (incl) el('circle', { cx: px, cy: y, r: 5.5, fill: '#4c8077', stroke: '#fff', 'stroke-width': 1.5 });
+    else if (adj) el('circle', { cx: px, cy: y, r: 5, fill: '#fff', stroke: '#4c8077', 'stroke-width': 2.5 });
+    else el('line', { x1: px, y1: y - 4, x2: px, y2: y + 4, stroke: '#374151', 'stroke-width': 1.5 });
+  });
+  G.q.rootStrs.forEach((s, p) => placeText([[X(roots[p]), y + 14, 'middle'], [X(roots[p]) - 6, y + 14, 'end'], [X(roots[p]) + 6, y + 14, 'start'], [X(roots[p]), y + 27, 'middle']], s, { fill: '#374151', 'font-size': 11 }));
+  if (NL.active) {
+    for (let i = 0; i < B.length - 1; i++) el('rect', { x: X(B[i]), y: y - 22, width: X(B[i + 1]) - X(B[i]), height: 44, fill: 'rgba(0,0,0,0)', class: 'hit', 'data-seg': i });
+    roots.forEach((r, p) => el('circle', { cx: X(r), cy: y, r: 21, fill: 'rgba(0,0,0,0)', class: 'hit', 'data-pt': p }));
+  }
+}
+svg.addEventListener('click', e => { if (!NL.active || !NL.onTap) return; const h = e.target.closest('[data-seg],[data-pt]'); if (!h) return; if (h.dataset.seg !== undefined) NL.onTap('seg', +h.dataset.seg); else NL.onTap('pt', +h.dataset.pt); });
+// onthulling: wat de leerling net bepaalde komt in de tekening
+function reveal(patch) { const before = G.show.par; Object.assign(G.show, patch); drawAll(!before && G.show.par); }
+
+// ---------- spel ----------
+const store = {
+  get(k) { try { return localStorage.getItem('tekenwijs-' + k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem('tekenwijs-' + k, v); } catch (e) {} },
+};
+const NQ = 10;
+const S = { timer: store.get('timer') === '1', level: null, round: [], idx: 0, score: 0, streak: 0, results: [], firstPts: 0, answered: false };
+const clock = { id: null, t0: 0 };
+const typing = { active: false, vals: [], cur: 0, step: null };
+const nextBtn = $('next'), qEl = $('q'), fbEl = $('fb'), ansEl = $('ans');
+const padKeys = [['7', '7'], ['8', '8'], ['9', '9'], ['-', M], ['⌫', '<svg viewBox="0 0 20 14" aria-hidden="true"><path d="M6 1h13v12H6L0 7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 4.5l6 5M15 4.5l-6 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'],
+  ['4', '4'], ['5', '5'], ['6', '6'], ['/', '/'], [',', ','],
+  ['1', '1'], ['2', '2'], ['3', '3'], ['0', '0'], ['OK', 'OK']];
+function show(id) { for (const s of ['s-start', 's-play', 's-end']) $(s).classList.toggle('hidden', s !== id); window.scrollTo(0, 0); }
+const fmtT = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function startClock() {
+  stopClock(); if (!S.timer) return;
+  $('tclock').classList.remove('hidden'); clock.t0 = Date.now();
+  clock.id = setInterval(() => { $('tclock').textContent = fmtT(Date.now() - clock.t0); }, 500);
+}
+function stopClock() { if (clock.id) clearInterval(clock.id); clock.id = null; $('tclock').classList.add('hidden'); }
+function stats() { $('idx').textContent = S.idx + 1; $('score').textContent = S.score; $('streak').textContent = S.streak; }
+function renderStart() {
+  $('levels').innerHTML = LEVELS.map(lv => {
+    const best = +(store.get('best-' + lv.n) || 0);
+    return `<button class="lvl" onclick="startLevel(${lv.n})"><span class="n">${lv.n}</span><span><b>${lv.name}</b><small>${lv.desc}</small>${best ? `<span class="best">Beste score: ${best}/100</span>` : ''}</span></button>`;
+  }).join('');
+  $('t-uit').classList.toggle('on', !S.timer); $('t-aan').classList.toggle('on', S.timer);
+}
+function startLevel(n) {
+  const lv = LEVELS[n - 1];
+  Object.assign(S, { level: n, round: lv.gen(), idx: 0, score: 0, streak: 0, results: [], firstPts: 0 });
+  $('pname').textContent = `Level ${n} · ${lv.name}`;
+  show('s-play'); setBox(); startClock(); nextQ();
+}
+function nextQ() {
+  const q = S.round[S.idx]; q.si = 0; q.work = q.pre ? q.pre.slice() : []; S.answered = false; S.firstPts = 0; typing.active = false;
+  NL.active = false; NL.sel = null; NL.onTap = null;
+  stats(); G.P = q.P; G.roots = q.roots; G.q = q; G.show = Object.assign({ par: false, dots: false, nl: false, sol: false }, q.show0); G.solSel = null; G.pieces = []; G.solPts = [];
+  setLegend(q);
+  drawAll(false); renderStep();
+}
+const ctxHTML = q => q.ctx && (q.si === 0 || innerWidth >= 860) ? `<span class="h">${q.ctx}</span>` : '';   // op een telefoon verdwijnt de context na de eerste stap
+function workHTML(q) { return q.work.length ? `<div class="work"><span class="cap">Uitwerking</span>${q.work.map(l => typeof l === 'string' ? `<div>${l}</div>` : `<div class="tbl">${l.h}</div>`).join('')}</div>` : ''; }
+function renderStep() {
+  const q = S.round[S.idx], st = q.steps[q.si];
+  qEl.innerHTML = `<div class="eq">${q.given}</div>${ctxHTML(q)}<div class="st"><b>Stap ${q.si + 1} van ${q.steps.length}</b> · ${st.n}: ${st.title}</div>${st.sub ? `<span class="h">${st.sub}</span>` : ''}${workHTML(q)}`;
+  fbEl.className = 'fb hidden'; nextBtn.classList.remove('show');
+  renderAnswer(st);
+}
+function renderAnswer(st) {
+  ansEl.innerHTML = '';
+  if (st.gate && !st.opened) {   // eerst zelf rekenen op het kladblad, de keuzemogelijkheden komen pas daarna
+    ansEl.innerHTML = `<div class="gate"><div class="gt">Eerst zelf rekenen</div><div class="gp">${st.gate}</div><button type="button" class="btn sec" id="gate">Klaar — toon de keuzemogelijkheden</button></div>`;
+    return;
+  }
+  if (st.mode === 'choice') {
+    ansEl.innerHTML = `<div class="opts">${st.options().map((c, i) => `<button type="button" class="opt" data-i="${i}"><span class="k">${'ABCDEF'[i]}</span><span>${c.h}</span></button>`).join('')}</div>`;
+    return;
+  }
+  if (st.mode === 'typen' || st.mode === 'roots') {
+    typing.active = true; typing.vals = st.fields().map(() => ''); typing.cur = 0; typing.step = st;
+    const cases = st.mode === 'roots' && st.cases ? `<div class="case">${st.caseChoice === 'one' ? `<button type="button" class="cs" data-cs="two">Twee verschillende nulwaarden</button>` : `<button type="button" class="cs" data-cs="one">Eén nulwaarde: x₁ = x₂ (D = 0)</button>`}<button type="button" class="cs" data-cs="none">Geen nulwaarden (D &lt; 0)</button></div>` : '';
+    ansEl.innerHTML = cases + `<div class="fields">${st.fields().map((f, i) => `<span class="fld${i === 0 ? ' on' : ''}" data-f="${i}">${f} = <b data-v="${i}"></b></span>`).join('')}</div><div class="pad">${padKeys.map(([k, lab]) => `<button type="button" data-k="${k}" class="${k === 'OK' ? 'ok' : (/\d/.test(k) ? '' : 'fn')}">${lab}</button>`).join('')}</div><div class="tip" id="tip"></div>`;
+    updateFields(); return;
+  }
+  if (st.mode === 'signs' || st.mode === 'multi') {   // tekentabel met tikbare vakjes
+    ansEl.innerHTML = `<div class="tblwrap">${st.render()}</div><div class="hintline">${st.hint}</div><button type="button" class="btn sec done" id="done">Klaar — controleer de tekentabel</button>`;
+    return;
+  }
+  if (st.mode === 'line') {   // de getallenas is het antwoordvlak
+    NL.active = true; NL.sel = st.sel; NL.onTap = (t, i) => st.toggle(t, i); drawAll(false);
+    ansEl.innerHTML = `<div class="hintline">Tik op een stuk van de getallenas waar de ongelijkheid klopt: het wordt groen met open eindpunten ○. Tik op zo'n ○ als de nulwaarde bij V hoort: dan wordt hij ●.</div><button type="button" class="btn sec done" id="done">Klaar — controleer V</button>`;
+    return;
+  }
+}
+const fmtIn = s => { if (!s) return '<span class="ph">?</span>'; const [n, d] = s.split('/'), num = n.replace('-', M); return d === undefined ? num : (d ? `<span class="fr"><i>${num}</i><i>${d}</i></span>` : `${num}/`); };
+function updateFields() { ansEl.querySelectorAll('.fld').forEach(f => { const i = +f.dataset.f; f.classList.toggle('on', i === typing.cur); f.querySelector('b').innerHTML = fmtIn(typing.vals[i]); }); }
+function tip(t) { const e = $('tip'); if (e) e.textContent = t; }
+function pressKey(k) {
+  if (!typing.active) return;
+  let s = typing.vals[typing.cur];
+  if (/^\d$/.test(k)) { const part = s.includes('/') ? s.split('/')[1] : s.split('/')[0].replace(/[-,]/g, ''); if (part.length < 6) s += k; }
+  else if (k === '-') s = s.startsWith('-') ? s.slice(1) : '-' + s;
+  else if (k === '/') { if (!s.includes('/') && /\d/.test(s)) s += '/'; }
+  else if (k === ',') { if (!s.includes(',') && !s.includes('/')) s = /\d/.test(s) ? s + ',' : s + '0,'; }
+  else if (k === '⌫') s = s.slice(0, -1);
+  else if (k === 'OK') { typing.vals[typing.cur] = s; return submitField(); }
+  typing.vals[typing.cur] = s; updateFields(); tip('');
+}
+function submitField() {
+  const st = typing.step, i = typing.cur, s = typing.vals[i];
+  if (!/\d/.test(s)) return tip('Tik eerst een getal in.');
+  if (parseIn(s) === null) return tip('Zo lukt dat niet: tik een teller en een noemer (bv. 1/3) of een kommagetal (bv. 0,5).');
+  if (i < typing.vals.length - 1) { typing.cur++; updateFields(); return; }
+  typing.active = false;
+  resolveStep(st.check(st.caseChoice === 'one' ? 'one' : (st.mode === 'roots' ? 'two' : undefined), typing.vals.map(parseIn)), st, S.round[S.idx]);
+}
+function resolveStep(res, st, q) {
+  const last = q.si === q.steps.length - 1;
+  S.firstPts += res.pts; S.score += res.pts; q.work.push(...res.lines);
+  typing.active = false; NL.active = false; NL.sel = null; NL.onTap = null; ansEl.innerHTML = '';
+  if (res.reveal) res.reveal(); else if (st.reveal) st.reveal();
+  qEl.innerHTML = `<div class="eq">${q.given}</div>${ctxHTML(q)}<div class="st"><b>Stap ${q.si + 1} van ${q.steps.length}</b> · ${st.n}: ${st.title}</div>${workHTML(q)}`;
+  const cls = res.ok ? 'ok' : (res.pts > 0 ? 'near' : 'bad');
+  fbEl.className = 'fb ' + cls;
+  fbEl.innerHTML = `<b>${res.head}</b><div class="why">${res.why}</div>`;
+  nextBtn.textContent = last ? (S.idx === S.round.length - 1 ? 'Resultaat' : 'Volgende') : 'Verder';
+  nextBtn.classList.add('show'); S.answered = true;
+  if (last) { S.streak = S.firstPts === 10 ? S.streak + 1 : 0; S.results.push({ pts: S.firstPts, max: 10, q }); }
+  stats();
+}
+nextBtn.addEventListener('click', () => {
+  const q = S.round[S.idx];
+  if (q.si < q.steps.length - 1) { q.si++; S.answered = false; renderStep(); }
+  else if (S.idx < S.round.length - 1) { S.idx++; nextQ(); }
+  else showEnd();
+});
+ansEl.addEventListener('click', e => {
+  const q = S.round[S.idx], st = q.steps[q.si];
+  if (e.target.closest('#gate')) { st.opened = true; renderAnswer(st); return; }
+  const b = e.target.closest('button.opt');
+  if (b) { resolveStep(st.choose(+b.dataset.i), st, q); return; }
+  const cs = e.target.closest('button.cs');
+  if (cs) { const c = cs.dataset.cs; if (c === 'none') { typing.active = false; return resolveStep(st.check('none', []), st, q); } st.caseChoice = c; renderAnswer(st); return; }
+  const sg = e.target.closest('button.sg');
+  if (sg) { st.cycle(+sg.dataset.i); return; }
+  const k = e.target.closest('button[data-k]'); if (k) { k.blur(); return pressKey(k.dataset.k); }
+  const f = e.target.closest('.fld'); if (f && typing.active) { typing.cur = +f.dataset.f; updateFields(); }
+  if (e.target.closest('#done')) { const res = st.check(); if (res.noop) { const h = ansEl.querySelector('.hintline'); if (h) h.textContent = res.why; return; } return resolveStep(res, st, q); }
+});
+document.addEventListener('keydown', e => {
+  if ($('s-play').classList.contains('hidden')) return;
+  if (typing.active) {
+    const k = e.key;
+    if (/^\d$/.test(k)) { pressKey(k); e.preventDefault(); }
+    else if (k === '-' || k === M) { pressKey('-'); e.preventDefault(); }
+    else if (k === '/') { pressKey('/'); e.preventDefault(); }
+    else if (k === ',' || k === '.') { pressKey(','); e.preventDefault(); }
+    else if (k === 'Backspace') { pressKey('⌫'); e.preventDefault(); }
+    else if (k === 'Enter') { pressKey('OK'); e.preventDefault(); }
+    return;
+  }
+  if ((e.key === 'Enter' || e.key === ' ') && nextBtn.classList.contains('show') && !(document.activeElement && document.activeElement.tagName === 'BUTTON')) { e.preventDefault(); nextBtn.click(); }
+});
+function showEnd() {
+  stopClock();
+  const lv = LEVELS[S.level - 1], sc = S.score, best = +(store.get('best-' + S.level) || 0), secs = S.timer ? Math.round((Date.now() - clock.t0) / 1000) : null;
+  if (sc > best) store.set('best-' + S.level, sc);
+  $('etitle').textContent = `Level ${S.level} · ${lv.name}`;
+  $('escore').textContent = sc;
+  $('edots').innerHTML = S.results.map(r => `<span class="${r.pts >= 8 ? 'ok' : r.pts >= 4 ? 'near' : ''}">${r.pts}</span>`).join('');
+  let note = sc >= 90 ? 'Scherp! Je doorloopt elke stap vlot en foutloos.' : sc >= 70 ? 'Goed bezig. Kijk bij elke fout naar de uitleg en speel de reeks nog eens.' : sc >= 50 ? 'Al een goed begin. Lees de uitleg bij elke stap na en probeer opnieuw.' : 'Dit vraagt nog wat oefening. Reken elke stap eerst op je kladblad en vergelijk met de uitwerking.';
+  if (best && sc > best) note += ' Nieuw record!';
+  if (secs !== null) {
+    note += ` Tijd: ${fmtT(secs * 1000)}.`;
+    const bt = +(store.get('besttime-' + S.level) || 0);
+    if (sc === 100 && (!bt || secs < bt)) { store.set('besttime-' + S.level, secs); note += ' Beste tijd!'; }
+    else if (bt) note += ` Beste tijd bij 100/100: ${fmtT(bt * 1000)}.`;
+  }
+  $('enote').textContent = note;
+  const missed = S.results.filter(r => r.pts < r.max);
+  $('emiss').innerHTML = missed.length ? '<li style="list-style:none;margin-left:-18px"><b>Nog oefenen:</b></li>' + missed.map(r => `<li>${r.q.answer()}</li>`).join('') : '<li style="list-style:none;margin-left:-18px"><b>Alle vragen goed, knap!</b></li>';
+  show('s-end');
+}
+$('stop').addEventListener('click', () => { stopClock(); show('s-start'); renderStart(); });
+$('again').addEventListener('click', () => startLevel(S.level));
+$('tolevels').addEventListener('click', () => { show('s-start'); renderStart(); });
+$('t-uit').addEventListener('click', () => { S.timer = false; store.set('timer', '0'); renderStart(); });
+$('t-aan').addEventListener('click', () => { S.timer = true; store.set('timer', '1'); renderStart(); });
+window.addEventListener('resize', () => { if (!$('s-play').classList.contains('hidden')) { setBox(); drawAll(false); } });
+
+// ---------- tekentabel (HTML) ----------
+// één rij: kolommen [stuk][nulwaarde][stuk]…; signs = tekens per stuk (of null → vakjes), cells = html voor de vakjes
+function tableHTML(rootNames, signs, cells, withSub, subLabels, label) {
+  const n = signs.length, hasRoots = rootNames.length > 0;
+  if (!hasRoots) {
+    const top = `<td></td><td class="hdr" style="text-align:left">${M}${INF}</td><td class="hdr" style="text-align:right">+${INF}</td>`;
+    const mid = `<td class="lbl">${label}</td><td class="iv" colspan="2">${cells ? cells[0] : signs[0]}</td>`;
+    const sub = `<td></td><td class="sb" colspan="2">${subLabels[0]}</td>`;
+    return `<table class="tt"><tr>${top}</tr><tr>${mid}</tr>${withSub ? `<tr>${sub}</tr>` : ''}</table>`;
+  }
+  const top = `<td></td><td class="hdr" style="text-align:left">${M}${INF}</td>` + rootNames.map(r => `<td class="b hdr">${r}</td><td></td>`).join('').replace(/<td><\/td>$/, `<td class="hdr" style="text-align:right">+${INF}</td>`);
+  const mid = `<td class="lbl">${label}</td>` + signs.map((s, i) => `<td class="iv">${cells ? cells[i] : s}</td>` + (i < n - 1 ? `<td class="b z">0</td>` : '')).join('');
+  const sub = `<td></td>` + signs.map((s, i) => `<td class="sb">${subLabels[i]}</td>` + (i < n - 1 ? `<td class="b"></td>` : '')).join('');
+  return `<table class="tt"><tr>${top}</tr><tr>${mid}</tr>${withSub ? `<tr>${sub}</tr>` : ''}</table>`;
+}
+// tabel met een rij per factor en bovenaan alle nulwaarden (van klein naar groot); cells = html per rij, met 0 of leeg op de nulwaarden
+function tableMultiHTML(bpNames, rows, labelLast) {
+  const n = bpNames.length;
+  const top = `<td></td><td class="hdr" style="text-align:left">${M}${INF}</td>` + bpNames.map(b => `<td class="b hdr">${b}</td><td></td>`).join('').replace(/<td><\/td>$/, `<td class="hdr" style="text-align:right">+${INF}</td>`);
+  const body = rows.map((r, ri) => `<tr><td class="lbl">${ri === rows.length - 1 ? labelLast : r.label}</td>${r.cells.map((c, i) => (i % 2 === 0 ? `<td class="iv">${c}</td>` : `<td class="b z">${c || ''}</td>`)).join('')}</tr>`).join('');
+  return `<table class="tt"><tr>${top}</tr>${body}</table>`;
+}
+
+// ---------- stap: nulwaarden (typen) ----------
+// q.rootStrs / q.roots (numeriek, oplopend) / q.rootExact (rationaal of null) ; opts.cases → knopjes voor D = 0 en D < 0 ; opts.lines → uitwerkingsregels
+function stepRoots(q, pts, opts = {}) {
+  const k = q.kind, exp = q.roots, exact = q.rootExact, strs = q.rootStrs, E = q.E, n = exp.length;
+  const lines = opts.lines;
+  const match = (v, x, j) => exact[j] ? (rEq(v, exact[j]) || Math.abs(rNum(v) - x) <= 0.0051) : Math.abs(rNum(v) - x) <= 0.0051;
+  const fmtV = vals => vals.map(v => rHTML(rDec(v))).join(' en ');
+  const listStr = !strs.length ? 'geen' : strs.length === 1 ? strs[0] : strs.slice(0, -1).join(', ') + ' en ' + strs[strs.length - 1];
+  const revealR = () => reveal(Object.assign({ dots: true, par: true, nl: !!q.rel }, opts.revealExtra || {}));
+  const okWhy = k === 'none' ? `D ${'<'} 0: de parabool snijdt de x-as niet, er zijn geen nulwaarden. Het tekenverloop van f verandert dus nergens.` : k === 'one' ? `D = 0: de parabool raakt de x-as in één punt. x₁ = x₂ = −b/(2a) = ${fmtRoot(exp[0])}.${exact[0] && exact[0].d !== 1 ? ` Dat is ${rHTML(exact[0])}, afgerond op twee decimalen.` : ''}` : `De parabool snijdt de x-as in de nulwaarden ${listStr}.<span class="long"> Daar staan nu oranje punten op de x-as${q.rel ? ', en op de getallenas tekens' : ''}.</span>${n && exact.some((e, j) => e && e.d !== 1) ? ' Niet-gehele nulwaarden afronden op twee decimalen.' : ''}`;
+  const caseWhy = {
+    two: () => `D ${'>'} 0: de parabool snijdt de x-as in twee punten, er zijn twee verschillende nulwaarden.`,
+    irr: () => `D ${'>'} 0: de parabool snijdt de x-as in twee punten, er zijn twee verschillende nulwaarden.`,
+    one: () => `D = 0: er is precies één nulwaarde, x₁ = x₂ = ${fmtRoot(exp[0])}, niet twee verschillende.`,
+    none: () => `D ${'<'} 0: er is geen nulwaarde, dus er is geen getal in te vullen.`,
+  };
+  const misWhy = vals => {
+    if (E && (k === 'irr' || k === 'two')) {
+      const nb = rNeg(E.b), Sx = rDec(rDiv(nb, E.a)), Px = rDec(rDiv(E.c, E.a));
+      if (k === 'irr') return `Controleer met de som: x₁ + x₂ = ${M}b/a = ${rHTML(Sx)} en het product x₁ ${MD} x₂ = c/a = ${rHTML(Px)}. De nulwaarden zijn ${strs.join(' en ')}, afgerond op twee decimalen.`;
+      const e0 = exact[0], e1 = exact[1];
+      const pairNeg = vals.length === 2 && rEq(vals[0], rNeg(e1 || e0)) && rEq(vals[1], rNeg(e0));
+      const samePair = (a, b) => a.length === b.length && (a.every((v, i) => rEq(v, b[i])) || (a.length === 2 && rEq(a[0], b[1]) && rEq(a[1], b[0])));
+      if (pairNeg) return `Je vond de tegengestelde getallen. Controleer met de som: x₁ + x₂ moet ${M}b/a = ${rHTML(Sx)} zijn, niet ${rHTML(rNeg(Sx))}.`;
+      const twoA = rMul(R(2), E.a);
+      if (samePair(vals, [rDiv(rSub(nb, q.sol.s), E.a), rDiv(rAdd(nb, q.sol.s), E.a)].sort((p, r) => rNum(p) - rNum(r)))) return `Je deelde door a in plaats van door 2a: x = (${M}b ${'±'} ${SQRT}D)/(2a), met 2a = ${rStr(rDec(twoA))}.`;
+      if (samePair(vals, [rDiv(rSub(E.b, q.sol.s), twoA), rDiv(rAdd(E.b, q.sol.s), twoA)].sort((p, r) => rNum(p) - rNum(r)))) return `Je vergat het minteken van −b: hier is −b = ${rStr(nb)}, niet ${rStr(E.b)}.`;
+    }
+    if (vals.length >= 2 && rEq(vals[0], vals[1])) return `Je gaf twee keer hetzelfde getal. ${k === 'one' ? '' : 'Er zijn verschillende nulwaarden.'}`;
+    if (E && k === 'one') {
+      if (rEq(vals[0], rNeg(exact[0]))) return `Het minteken: x₁ = x₂ = −b/(2a). Hier is −b = ${rStr(rNeg(E.b))}, dus x₁ = x₂ = ${fmtRoot(exp[0])}, niet ${fmtRoot(-exp[0])}.`;
+      if (Math.abs(rNum(vals[0]) + rNum(exact[0])) > 1e-9 && Math.abs(rNum(vals[0]) - rNum(exact[0])) <= 0.06) return `Je rondde onvoldoende af: twee decimalen, dus ${fmtRoot(exp[0])}.`;
+      return `x₁ = x₂ = −b/(2a) = ${rStr(rNeg(E.b))}/${rStr(rDec(rMul(R(2), E.a)))} = ${exact[0] ? rHTML(exact[0]) + ' ' + APPX + ' ' : ''}${fmtRoot(exp[0])}.`;
+    }
+    const near = vals.findIndex(v => exp.some(x => Math.abs(rNum(v) - x) <= 0.06 && !exp.some(x => Math.abs(rNum(v) - x) <= 0.0051)));
+    if (near >= 0) return `Je rondde onvoldoende af: een niet-gehele nulwaarde rond je af op twee decimalen, dus ${strs.join(' en ')}.`;
+    return `De nulwaarden zijn ${listStr}.${E ? ` Controleer met de som x₁ + x₂ = ${M}b/a en het product x₁ ${MD} x₂ = c/a.` : ' Lees ze per factor af: zet elke factor gelijk aan nul.'}`;
+  };
+  const st = {
+    n: opts.name || 'Nulwaarden', title: opts.title || 'Bereken D en de nulwaarden van f.', sub: `Tik de nulwaarden in.<span class="long"> Niet-gehele nulwaarden rond je af op twee decimalen.</span>`, mode: 'roots', pts, exp, kind: k,
+    caseChoice: 'two', cases: !!opts.cases,
+    fields() { return this.caseChoice === 'one' ? ['x₁ = x₂'] : (n >= 2 ? rootNames(n).map(s => s.split(' = ')[0]) : ['x₁', 'x₂']); },
+    check(cs, vals) {
+      if (opts.cases && cs !== k && !(cs === 'two' && k === 'irr')) {
+        const w = (caseWhy[k][cs] || (() => ''))();
+        return { ok: false, pts: 0, head: cs === 'none' ? 'Fout: jij koos "geen nulwaarden".' : cs === 'one' ? 'Fout: jij koos "één nulwaarde".' : `Fout: jij gaf ${fmtV(vals)}.`, why: w + (k !== 'none' ? ` ${okWhy}` : ''), lines, reveal: revealR };
+      }
+      let ok, got = 0, why;
+      if (k === 'none') { ok = true; why = okWhy; }
+      else {
+        const used = new Set(), hits = exp.map(x => { const j = vals.findIndex((v, i) => !used.has(i) && match(v, x, exp.indexOf(x))); if (j >= 0) used.add(j); return j >= 0; });
+        ok = hits.every(Boolean) && (cs !== 'one' || vals.length === 1);
+        got = ok ? pts : (hits.filter(Boolean).length >= Math.ceil(n / 2) && n > 1 ? Math.ceil(pts / 2) : 0);
+        why = ok ? okWhy : misWhy(vals);
+      }
+      return { ok, pts: ok ? pts : got, head: ok ? `Juist: ${k === 'none' ? 'geen nulwaarden.' : k === 'one' ? `x₁ = x₂ = ${strs[0]}.` : `de nulwaarden zijn ${listStr}.`}` : (got ? `Half juist: jij gaf ${fmtV(vals)}.` : `Fout: jij gaf ${fmtV(vals)}.`), why, lines, reveal: revealR };
+    },
+  };
+  return st;
+}
+
+// ---------- stap: tekenverloop van een kwadratische functie (tikken) ----------
+function signData(q) {
+  const E = q.E, k = q.kind, sA = E.a.n > 0 ? '+' : '−', oA = E.a.n > 0 ? '−' : '+', n = (k === 'two' || k === 'irr') ? 3 : k === 'one' ? 2 : 1;
+  const exp = n === 3 ? [sA, oA, sA] : Array.from({ length: n }, () => sA);   // bij D = 0 en D < 0 verandert het teken niet
+  const names = n === 3 ? ['x₁', 'x₂'] : n === 2 ? ['x₁ = x₂'] : [];
+  const subs = exp.map(s => s === sA ? 'teken van a' : 'tegengesteld teken van a');
+  return { exp, names, subs, sA, oA, n, k };
+}
+function stepSigns(q, pts, opts = {}) {
+  const E = q.E, { exp, names, subs, sA, oA, n, k } = signData(q), label = `f(x) = ${q.legendF}`;
+  const tbl = { h: tableHTML(names, exp, null, true, subs, label) };
+  const rev = exp.map(s => s === '+' ? '−' : '+');
+  const okWhy = n === 1 ? `Er zijn geen nulwaarden, dus het teken verandert nergens: f(x) heeft overal het teken van a = ${rStr(E.a)}, dus ${sA}.<span class="long"> De parabool ligt ${sA === '+' ? 'boven' : 'onder'} de x-as.</span>` : n === 2 ? `Bij D = 0 verandert het teken niet: de parabool raakt de x-as in de top, maar ligt aan beide kanten ${sA === '+' ? 'boven' : 'onder'} de x-as.<span class="long"> Overal geldt: teken van a = ${rStr(E.a)}, dus ${sA}.</span>` : `a = ${rStr(E.a)} ${E.a.n > 0 ? '>' : '<'} 0. Buiten de nulwaarden heeft f(x) het teken van a (${sA}), tussen de nulwaarden het tegengestelde teken van a (${oA}).<span class="long">Je ziet het aan de parabool: waar f(x) ${sA === '+' ? 'positief is, ligt ze boven' : 'negatief is, ligt ze onder'} de x-as, en ertussen ${sA === '+' ? 'onder' : 'boven'}.</span>`;
+  const whyFor = st => {
+    const wrong = st.map((s, i) => s !== exp[i]);
+    if (st.every((s, i) => s === rev[i])) return `Je zette de tekens omgekeerd. a = ${rStr(E.a)} ${E.a.n > 0 ? '>' : '<'} 0, dus buiten de nulwaarden heeft f(x) het teken van a: ${sA}${n === 3 ? `, en tussen de nulwaarden het tegengestelde teken: ${oA}` : ''}. ${E.a.n > 0 ? 'Een dalparabool ligt buiten de nulwaarden boven de x-as.' : 'Een bergparabool ligt buiten de nulwaarden onder de x-as.'}`;
+    if (n === 3 && wrong[1] && !wrong[0] && !wrong[2]) return `Buiten de nulwaarden klopt het (${sA}, het teken van a). Tussen de nulwaarden heeft f(x) het tegengestelde teken van a: ${oA}.`;
+    if (n === 3 && !wrong[1] && (wrong[0] || wrong[2])) return `Tussen de nulwaarden klopt het (${oA}). Buiten de nulwaarden heeft f(x) het teken van a = ${rStr(E.a)}: ${sA}.`;
+    if (n === 2) return `Bij D = 0 verandert het teken niet: de parabool raakt de x-as in de top, maar ligt aan beide kanten ${sA === '+' ? 'boven' : 'onder'} de x-as. Aan beide kanten van de nulwaarde geldt: teken van a = ${sA}.`;
+    if (n === 1) return `Zonder nulwaarden verandert het teken nergens: overal het teken van a = ${rStr(E.a)}: ${sA}.`;
+    return `Regel: buiten de nulwaarden het teken van a (${sA}), tussen twee nulwaarden het tegengestelde teken van a (${oA}).`;
+  };
+  const state = exp.map(() => '');
+  return {
+    n: 'Tekenverloop', title: opts.title || 'Zet het tekenverloop van f in de tabel.', sub: 'Bovenaan de nulwaarden, daaronder het teken van f(x) op elk stuk.', mode: 'signs', pts, state, exp,
+    hint: 'Tik op een vakje voor +, tik nog eens voor −.',
+    render: () => tableHTML(names, exp, state.map((c, i) => `<button type="button" class="sg${c ? ' on' : ''}" data-i="${i}">${c || '?'}</button>`), false, subs, 'f(x)'),
+    cycle(i) { state[i] = state[i] === '' ? '+' : state[i] === '+' ? '−' : '+'; ansEl.querySelectorAll('button.sg').forEach(b => { const j = +b.dataset.i; b.textContent = state[j] || '?'; b.classList.toggle('on', !!state[j]); }); },
+    check() {
+      if (state.some(s => s === '')) return { ok: false, pts: 0, head: 'Nog niet alle vakjes hebben een teken.', why: 'Vul elk stuk van de tabel in: + waar f(x) positief is, − waar f(x) negatief is.', lines: [], noop: true };
+      const ok = state.every((s, i) => s === exp[i]);
+      return { ok, pts: ok ? pts : 0, head: ok ? 'Juist: de tekentabel klopt.' : 'Fout: de tekens kloppen niet helemaal.', why: ok ? okWhy : whyFor(state), lines: [tbl], reveal: opts.reveal || (() => {}) };
+    },
+  };
+}
+
+// ---------- stap: oplossingenverzameling op de getallenas (tikken) ----------
+const eqSets = (a, b) => a.size === b.size && [...a].every(x => b.has(x));
+function setNotation(rootStrs, segs, pts, nSeg) {
+  const hasRoots = rootStrs.length > 0;
+  if (!hasRoots) return segs.size ? REAL : EMPTY;
+  const pieces = [];
+  for (let i = 0; i < nSeg; i++) {   // van links naar rechts: stuk i, dan nulwaarde i
+    if (segs.has(i)) {
+      if (i === 0) pieces.push(`]${M}${INF}; ${rootStrs[0]}${pts.has(0) ? ']' : '['}`);
+      else if (i === nSeg - 1) pieces.push(`${pts.has(i - 1) ? '[' : ']'}${rootStrs[i - 1]}; +${INF}[`);
+      else pieces.push(`${pts.has(i - 1) ? '[' : ']'}${rootStrs[i - 1]}; ${rootStrs[i]}${pts.has(i) ? ']' : '['}`);
+    }
+    if (i < rootStrs.length && pts.has(i) && !segs.has(i) && !segs.has(i + 1)) pieces.push(`{${rootStrs[i]}}`);
+  }
+  return pieces.length ? pieces.join(` ${UNION} `) : EMPTY;
+}
+// signs = teken van f per stuk (zoals in de laatste rij van de tabel)
+function stepSet(q, pts, signs, opts = {}) {
+  const rel = q.rel, k = q.kind, rootStrs = q.rootStrs, n = signs.length, sA = q.E ? (q.E.a.n > 0 ? '+' : '−') : signs[0];
+  const wantNeg = rel === '<' || rel === '≤', wantPts = rel === '≤' || rel === '≥';
+  const expSegs = new Set([...Array(n).keys()].filter(i => signs[i] === (wantNeg ? '−' : '+'))), expPts = new Set(wantPts ? [...Array(rootStrs.length).keys()] : []);
+  const V = setNotation(rootStrs, expSegs, expPts, n);
+  q.V = V;
+  const kindTxt = (q.E && k === 'none') ? (wantNeg ? (sA === '−' ? `Er zijn geen nulwaarden en f(x) is overal negatief (teken van a = −): de ongelijkheid geldt voor élke x, dus V = ℝ.` : `Er zijn geen nulwaarden en f(x) is overal positief: f(x) ${rel} 0 geldt nergens, dus V = ∅.`) : (sA === '+' ? `Er zijn geen nulwaarden en f(x) is overal positief (teken van a = +): de ongelijkheid geldt voor élke x, dus V = ℝ.` : `Er zijn geen nulwaarden en f(x) is overal negatief: f(x) ${rel} 0 geldt nergens, dus V = ∅.`))
+    : (q.E && k === 'one') ? `Een kwadraat is nooit negatief: alleen in x = ${rootStrs[0]} is f(x) = nul. ${wantPts ? `Daarom is V = {${rootStrs[0]}}: alleen dat ene punt.` : `Omdat ${rel} de nulwaarde niet meeneemt, geldt de ongelijkheid nergens: V = ∅.`}`
+    : `Waar f(x) ${rel} 0 is, staat ${wantNeg ? (wantPts ? '− of 0' : '−') : (wantPts ? '+ of 0' : '+')} in de laatste rij van de tekentabel: daar ligt de grafiek ${wantNeg ? 'onder' : 'boven'} de x-as${wantPts ? ' of raakt ze haar' : ''}.<span class="long"> Op de getallenas: V = ${V}${wantPts ? ' — gesloten eindpunten ●, want ≤ en ≥ tellen de nulwaarden mee (daar is f(x) = 0).' : ' — open eindpunten ○, want bij < en > horen de nulwaarden niet bij V.'}</span>`;
+  const okWhy = kindTxt + (q.note ? ' <span class="long">' + q.note + '</span>' : '');
+  const allSegs = new Set([...Array(n).keys()]);
+  const judge = sel => {
+    const segsOK = eqSets(sel.segs, expSegs), ptsOK = eqSets(sel.pts, expPts);
+    if (segsOK && ptsOK) return { ok: true, pts, why: okWhy };
+    if (q.E && k === 'none') return { ok: false, pts: 0, why: expSegs.size ? `Je koos niets, maar f(x) is overal negatief (a = ${rStr(q.E.a)} ${'<'} 0, geen nulwaarden): de ongelijkheid geldt voor elke x, dus V = ℝ.` : `Je koos ${sel.segs.size ? 'het hele stuk' : 'toch iets'}, maar f(x) is overal positief (a = ${rStr(q.E.a)} ${'>'} 0, geen nulwaarden): f(x) ${rel} 0 geldt nergens, dus V = ∅.` };
+    const comp = new Set([...allSegs].filter(i => !expSegs.has(i)));
+    if (eqSets(sel.segs, comp) && sel.segs.size) return { ok: false, pts: 0, why: `Je leest de ongelijkheid omgekeerd: f(x) ${rel} 0 vraagt waar de grafiek ${wantNeg ? 'onder' : 'boven'} de x-as ligt${wantPts ? ' of ze raakt' : ''}. Jij nam de andere stukken.<span class="long"> Juist is V = ${V}.</span>` };
+    if (q.E && k === 'one' && wantPts && !sel.pts.size) return { ok: false, pts: 0, why: `Je koos ${sel.segs.size ? 'een heel stuk' : 'niets'}, maar bij ${rel} hoort de nulwaarde zelf bij V, want daar is f(x) = 0. Alleen dat ene punt: V = {${rootStrs[0]}}.` };
+    if (segsOK && !ptsOK) return { ok: false, pts: Math.ceil(pts / 2), why: wantPts ? `De stukken kloppen, maar je vergat de eindpunten: bij ${rel} horen de nulwaarden bij V, want daar is f(x) = 0. Tik de open eindpunten ○ aan zodat ze gesloten worden ●.` : `De stukken kloppen, maar je nam ${sel.pts.size ? 'een nulwaarde' : 'de nulwaarden'} mee: bij ${rel} hoort een nulwaarde niet bij V, want daar is f(x) = 0, niet ${wantNeg ? 'strikt negatief' : 'strikt positief'}. Open eindpunten ○ dus.` };
+    if (sel.segs.size && [...sel.segs].every(i => expSegs.has(i)) && sel.segs.size < expSegs.size && ptsOK) return { ok: false, pts: 0, why: `Je vond nog niet alle stukken. V bestaat hier uit ${expSegs.size} stukken, links en rechts: je noteert ze allebei, verbonden met ${UNION}.` };
+    if (q.E && k === 'one' && sel.segs.size) return { ok: false, pts: 0, why: `Je nam een heel stuk mee, maar ${sA === '+' ? 'buiten de nulwaarde is f(x) positief' : 'buiten de nulwaarde is f(x) negatief'} (het teken van a). Alleen in de nulwaarde zelf is f(x) = 0.` };
+    return { ok: false, pts: 0, why: `Lees de laatste rij van de tekentabel: f(x) ${rel} 0 waar ${wantNeg ? (wantPts ? '− of 0' : '−') : (wantPts ? '+ of 0' : '+')} staat. ${kindTxt}` };
+  };
+  const revealSol = () => { G.solSel = { segs: expSegs, pts: expPts }; const B = breakpoints(); G.pieces = [...expSegs].map(i => [B[i], B[i + 1]]); G.solPts = [...expPts]; reveal({ sol: true, par: true, dots: true, nl: true }); };
+  const line = `V = ${V}`;
+  const sel = { segs: new Set(), pts: new Set() };
+  return {
+    n: 'Oplossingenverzameling', title: opts.title || 'Leid V af en teken het op de getallenas.', sub: `Waar is f(x) ${rel} 0? Kijk in de laatste rij van de tekentabel.`, mode: 'line', pts, sel, exp: { segs: [...expSegs], pts: [...expPts] }, V, nSeg: n, rel,
+    toggle(t, i) { const set = t === 'seg' ? sel.segs : sel.pts; if (set.has(i)) set.delete(i); else set.add(i); NL.sel = sel; drawAll(false); },
+    check() {
+      const j = judge(sel);
+      return { ok: j.ok, pts: j.pts, head: j.ok ? `Juist: ${line}.` : `${j.pts ? 'Half juist' : 'Fout'}: jij gaf ${setNotation(rootStrs, sel.segs, sel.pts, n)}. Juist is ${line}.`, why: j.why, lines: [line], reveal: revealSol };
+    },
+  };
+}
+
+// ---------- vragenbouw ----------
+// kwadratisch item → vraag met P, roots (numeriek, oplopend), rootExact, rootStrs, kind, legendF
+function prepQuad(it) {
+  const E = it.E, sol = solve(E); it.sol = sol; it.kind = sol.kind;
+  it.P = [E.a, E.b, E.c];
+  it.roots = sol.xr;
+  it.rootExact = sol.kind === 'irr' ? [null, null] : sol.roots;
+  it.rootStrs = it.roots.map(fmtRoot);
+  it.legendF = it.legendF || polyHTML(E);
+  it.curveWord = 'parabool';
+  return it;
+}
+const Q = (given, a, b, c, extra = {}) => prepQuad(Object.assign({ given, E: { a, b, c } }, extra));
+const RS = k => R(parseInt(k, 10));
+const RR = s => { const [n, d] = s.split('/'); return d ? R(parseInt(n, 10), parseInt(d, 10)) : RS(s); };
+
+// ---------- level 1: tekenverloop ----------
+const L1 = [
+  Q('f(x) = x² − 2x − 15', RS(1), RS(-2), RS(-15)),
+  Q('f(x) = x² + 4x − 21', RS(1), RS(4), RS(-21)),
+  Q('f(x) = 4x² + 12x + 5', RS(4), RS(12), RS(5)),
+  Q('f(x) = 3x² + 2x − 8', RS(3), RS(2), RS(-8)),
+  Q('f(x) = 9x² − 24x + 16', RS(9), RS(-24), RS(16)),
+  Q('f(x) = 4x² + 2x + 1', RS(4), RS(2), RS(1)),
+  Q('f(x) = −x² + 6x + 16', RS(-1), RS(6), RS(16)),
+  Q('f(x) = −x² + x − 1', RS(-1), RS(1), RS(-1)),
+  Q('f(x) = −3x² + 6x − 3', RS(-3), RS(6), RS(-3)),
+  Q('f(x) = 2x² − 5', RS(2), RS(0), RS(-5)),
+  Q('f(x) = −3/2x² + 5/2x + 1', RR('-3/2'), RR('5/2'), RS(1)),
+  Q('f(x) = 1/4x² − x + 3/4', RR('1/4'), RS(-1), RR('3/4')),
+  Q('f(x) = −x² + 4x − 5', RS(-1), RS(4), RS(-5)),
+  Q('f(x) = −x² + 2x − 1', RS(-1), RS(2), RS(-1)),
+  Q('f(x) = −x² − 2x + 3', RS(-1), RS(-2), RS(3)),
+];
+function rootsLines(it) {
+  const E = it.E, sol = it.sol, Dv = dOf(E), k = it.kind, nb = rNeg(E.b), twoA = rDec(rMul(R(2), E.a));
+  const dLine = `D = b${SQ} ${M} 4ac = ${dCalcH(E)} = ${rHTML(Dv)}`;
+  const rnd = (r, j) => (r.d !== 1 ? ` ${APPX} ${it.rootStrs[j]}` : '');
+  if (k === 'none') return [`${dLine} ${'<'} 0 ${AR} geen nulwaarden`];
+  if (k === 'one') return [dLine, `x₁ = x₂ = ${fr(M + 'b', '2a')} = ${fr(rStr(nb), rStr(twoA))} = ${rHTML(sol.roots[0])}${rnd(sol.roots[0], 0)}`];
+  if (k === 'irr') return [dLine, `x₁ = ${fr(`${rStr(nb)} ${M} ${SQRT}D`, rStr(twoA))} ${APPX} ${it.rootStrs[0]} en x₂ = ${fr(`${rStr(nb)} + ${SQRT}D`, rStr(twoA))} ${APPX} ${it.rootStrs[1]}`];
+  return [dLine, `x₁ = ${fr(`${M}b ${M} ${SQRT}D`, '2a')} = ${fr(`${rStr(nb)} ${M} ${rStr(sol.s)}`, rStr(twoA))} = ${rHTML(sol.roots[0])}${rnd(sol.roots[0], 0)}`, `x₂ = ${fr(`${M}b + ${SQRT}D`, '2a')} = ${fr(`${rStr(nb)} + ${rStr(sol.s)}`, rStr(twoA))} = ${rHTML(sol.roots[1])}${rnd(sol.roots[1], 1)}`];
+}
+function qL1(it) {
+  it.given = `f(x) = ${it.legendF}`; it.rel = null; it.show0 = {};
+  const sd = signData(it);
+  const steps = [stepRoots(it, 5, { cases: true, lines: rootsLines(it) }), stepSigns(it, 5, { title: 'Zet het tekenverloop van f in de tabel.' })];
+  return Object.assign(it, { steps, si: 0, work: [], answer: () => `${it.given}: ${sd.exp.join(' 0 ')}` });
+}
+
+// ---------- level 3: oplossingenverzameling aflezen uit een kant-en-klare tekentabel ----------
+const L3 = [
+  Q('x² − 5x − 24 ≤ 0', RS(1), RS(-5), RS(-24), { rel: '≤' }),
+  Q('x² − x − 6 ≥ 0', RS(1), RS(-1), RS(-6), { rel: '≥' }),
+  Q('0,25x² − x + 0,5 < 0', D('0,25'), RS(-1), D('0,5'), { rel: '<' }),
+  Q('9x² − 6x + 1 ≤ 0', RS(9), RS(-6), RS(1), { rel: '≤' }),
+  Q('−2x² + 3x − 5 < 0', RS(-2), RS(3), RS(-5), { rel: '<' }),
+  Q('−x² + 4x − 3 ≤ 0', RS(-1), RS(4), RS(-3), { rel: '≤' }),
+  Q('x² + 7x + 6 < 0', RS(1), RS(7), RS(6), { rel: '<' }),
+  Q('2x² + 5x + 2 ≥ 0', RS(2), RS(5), RS(2), { rel: '≥' }),
+  Q('−3x² + 5x + 2 > 0', RS(-3), RS(5), RS(2), { rel: '>' }),
+  Q('4x² + 2x + 1 > 0', RS(4), RS(2), RS(1), { rel: '>' }),
+  Q('4x² + 2x + 1 < 0', RS(4), RS(2), RS(1), { rel: '<' }),
+  Q('−x² + x − 1 ≥ 0', RS(-1), RS(1), RS(-1), { rel: '≥' }),
+  Q('9x² − 24x + 16 ≥ 0', RS(9), RS(-24), RS(16), { rel: '≥' }),
+  Q('−3x² + 6x − 3 < 0', RS(-3), RS(6), RS(-3), { rel: '<' }),
+  Q('x² + 4x − 21 ≤ 0', RS(1), RS(4), RS(-21), { rel: '≤' }),
+];
+function qL3(it) {
+  it.show0 = { par: true, dots: true, nl: true };
+  const sd = signData(it);
+  it.pre = [{ h: tableHTML(sd.names, sd.exp, null, true, sd.subs, `f(x) = ${it.legendF}`) }];
+  const steps = [stepSet(it, 10, sd.exp)];
+  return Object.assign(it, { steps, si: 0, work: [], answer: () => `${it.given} ${AR} V = ${steps[0].V}` });
+}
+
+// ---------- stap: herleiden tot nul (poort + keuze) ----------
+const INS = 'Herleid steeds de ongelijkheid tot nul: alle termen naar het linkerlid, zodat het rechterlid 0 wordt. Dan onderzoek je het teken van de functie f met f(x) = het linkerlid.';
+const stdHTML = q => `${q.legendF} ${q.rel} 0`;
+function setLegend(q) { $('lg-par').innerHTML = `${q.curveWord}<span class="long"> met functievoorschrift</span> f(x) = ${q.legendF}`; $('lg-sol').textContent = q.hideF ? 'f(x) = 0' : (q.rel ? `f(x) ${q.rel} ${q.gHTML ? q.gHTML : '0'}` : 'f(x) = 0'); }
+function stepReduce(q, pts) {
+  const r = q.reduce, std = stdHTML(q);
+  const opts = shuffle([{ h: std, why: null }].concat(pick(r.wrong, 3).map(w => ({ h: w.h, why: w.why }))));
+  const upd = () => { q.hideF = false; q.gHTML = null; setLegend(q); };
+  return {
+    n: 'Herleiden tot nul', title: 'Herleid de ongelijkheid tot nul.', sub: 'Reken eerst op je kladblad, kies daarna pas.', mode: 'choice', pts,
+    gate: r.gate, options: () => opts.map(o => ({ h: o.h })),
+    choose(i) {
+      const o = opts[i], ok = o.why === null;
+      return { ok, pts: ok ? pts : 0, head: ok ? `Juist: ${std}.` : `Fout: jij koos ${o.h}. Juist is ${std}.`, why: ok ? `${INS}${r.note ? ' ' + r.note : ''}` : `${o.why} ${INS}`, lines: r.lines, reveal: upd };
+    },
+  };
+}
+
+// ---------- stap: coëfficiënten a, b en c (typen) ----------
+function stepABC(q, pts) {
+  const E = q.E, exp = [E.a, E.b, E.c], line = `a = ${rHTML(E.a)}, b = ${rHTML(E.b)}, c = ${rHTML(E.c)}`;
+  const okV = (v, e) => rEq(v, e) || Math.abs(rNum(v) - rNum(e)) <= 0.0051;
+  const fmt = vals => vals.map((v, i) => `${'abc'[i]} = ${rHTML(rDec(v))}`).join(', ');
+  const rule = `In f(x) = ax${SQ} + bx + c is a de coëfficiënt van x${SQ}, b die van x en c de constante term, telkens met hun teken.`;
+  const why = () => rule + (!E.b.n ? ' Er is geen x-term, dus b = 0.' : '') + (!E.c.n ? ' Er is geen constante term, dus c = 0.' : '') + ((E.a.d !== 1 || E.b.d !== 1 || E.c.d !== 1) ? ' Een breuk mag je ook als kommagetal tikken (bv. 1/3 als 0,33).' : '');
+  const explain = vals => {
+    const wrong = vals.map((v, i) => !okV(v, exp[i]));
+    if (wrong.every((w, i) => w && rEq(vals[i], rNeg(exp[i])))) return `Je liet de tekens weg: een coëfficiënt krijgt het teken dat voor zijn term staat.`;
+    if (wrong[1] && E.b.n === 0) return `Er is geen x-term in f(x) = ${q.legendF}, dus b = 0.`;
+    if (wrong[2] && E.c.n === 0) return `Er is geen constante term in f(x) = ${q.legendF}, dus c = 0.`;
+    if (wrong.some((w, i) => w && exp[i].d !== 1 && Math.abs(rNum(vals[i]) - rNum(exp[i])) < 0.05)) return `Je rondde onvoldoende af: twee decimalen (of tik de breuk, bv. 1/3).`;
+    return rule;
+  };
+  return {
+    n: 'Coëfficiënten', title: `Lees a, b en c af in f(x) = ${q.legendF}.`, sub: 'Tik de drie getallen in met hun teken.', mode: 'typen', fields: () => ['a', 'b', 'c'], typing: exp, pts, exp,
+    check(cs, vals) {
+      const ok = vals.length === 3 && vals.every((v, i) => okV(v, exp[i]));
+      return { ok, pts: ok ? pts : 0, head: ok ? `Juist: ${line}.` : `Fout: jij gaf ${fmt(vals)}. Juist is ${line}.`, why: ok ? why() : explain(vals), lines: [line], reveal: () => reveal({ par: true }) };
+    },
+  };
+}
+
+// ---------- stap: vertalen naar een ongelijkheid (poort + keuze) ----------
+function stepTranslate(q, pts) {
+  const t = q.translate, opts = shuffle([{ h: t.ok, why: null }].concat(t.wrong.map(w => ({ h: w.h, why: w.why }))));
+  const upd = () => { q.hideF = false; setLegend(q); };
+  return {
+    n: 'Vertalen', title: 'Welke ongelijkheid moet je oplossen?', sub: 'Zet de vraag eerst in wiskundetaal op je kladblad, kies daarna pas.', mode: 'choice', pts,
+    gate: t.gate, options: () => opts.map(o => ({ h: o.h })),
+    choose(i) { const o = opts[i], ok = o.why === null; return { ok, pts: ok ? pts : 0, head: ok ? `Juist: ${t.ok}.` : `Fout: jij koos ${o.h}. Juist is ${t.ok}.`, why: ok ? t.insight : `${o.why} ${t.insight}`, lines: [t.ok], reveal: upd }; },
+  };
+}
+
+// ---------- stap: afstand aflezen (typen) ----------
+function stepAfstand(q, pts) {
+  const [x1, x2] = q.roots, s1 = q.rootStrs[0], s2 = q.rootStrs[1];
+  const dExact = x2 - x1, dRound = Math.round((parseFloat(s2.replace(',', '.')) - parseFloat(s1.replace(',', '.'))) * 100) / 100, dStr = fmtRoot(dRound);
+  const line = `Afstand = x₂ ${M} x₁ = ${s2} ${M} ${s1} = ${dStr} m`;
+  return {
+    n: 'Antwoord', title: 'Leid de afstand af uit V.', sub: `${q.afstandQ}<span class="long"> Tik de afstand in (in m).</span>`, mode: 'typen', fields: () => ['afstand'], typing: [String(dRound).replace('.', ',')], pts,
+    check(cs, vals) {
+      const v = rNum(vals[0]), ok = Math.abs(v - dExact) <= 0.02 || Math.abs(v - dRound) <= 0.0051;
+      const why = ok ? `De afstand is het verschil van de twee nulwaarden waar de ongelijkheid geldt: ${s2} ${M} ${s1} = ${dStr} m.` : (Math.abs(v - x2) < 0.0051 || Math.abs(v - x1) < 0.0051 ? `Je tikte een nulwaarde. De afstand is het verschil: ${dStr} m.` : (Math.abs(v - dExact) <= 0.06 ? `Je rondde anders: ${s2} ${M} ${s1} = ${dStr} m.` : `De afstand is het verschil van de nulwaarden: ${s2} ${M} ${s1} = ${dStr} m.`));
+      return { ok, pts: ok ? pts : 0, head: ok ? `Juist: ${dStr} m.` : `Fout: jij gaf ${rHTML(rDec(vals[0]))} m. Juist is ${dStr} m.`, why, lines: [line], reveal: () => {} };
+    },
+  };
+}
+
+// ---------- level 2: herleiden tot nul ----------
+// per item: given, E (standaardvorm), reduce = { gate, lines, wrong (foute vormen met uitleg) }
+const WSIGN = 'Het teken van de ongelijkheid blijft staan als je termen verplaatst. Alleen vermenigvuldigen of delen door een negatief getal wisselt het.';
+const L2 = [
+  Q('3x − 5 < 2x²', RS(-2), RS(3), RS(-5), { rel: '<', reduce: { gate: 'Breng alle termen naar het linkerlid, zodat het rechterlid 0 wordt. Zet de x²-term vooraan.', lines: ['3x ' + M + ' 5 < 2x' + SQ + ' ' + EQS + ' ' + M + '2x' + SQ + ' + 3x ' + M + ' 5 < 0'], wrong: [{ h: '2x² − 3x + 5 < 0', why: 'Je bracht alles naar rechts zonder het teken van de ongelijkheid te wisselen. Herleid tot nul: alles naar links, rechterlid 0.' }, { h: '−2x² − 3x − 5 < 0', why: '3x − 5 stond al in het linkerlid en blijft staan: −2x² + 3x − 5.' }, { h: '−2x² + 3x − 5 > 0', why: WSIGN }] } }),
+  Q('(x − 1)² ≥ 7 − x', RS(1), RS(-1), RS(-6), { rel: '≥', reduce: { gate: 'Werk de haakjes uit en breng alle termen naar het linkerlid. Het teken van de ongelijkheid blijft staan.', lines: ['(x ' + M + ' 1)' + SQ + ' ≥ 7 ' + M + ' x ' + EQS + ' x' + SQ + ' ' + M + ' 2x + 1 ' + M + ' 7 + x ≥ 0', EQS + ' x' + SQ + ' ' + M + ' x ' + M + ' 6 ≥ 0'], wrong: [{ h: 'x² − 2x − 6 ≥ 0', why: 'Je vergat +x nog naar links te halen: −2x + x = −x.' }, { h: 'x² − x + 8 ≥ 0', why: 'De 7 stond in het rechterlid en wisselt van teken: 1 − 7 = −6, niet 1 + 7.' }, { h: 'x² − x − 6 ≤ 0', why: WSIGN }, { h: 'x² + 3x − 6 ≥ 0', why: '(x − 1)² = x² − 2x + 1: let op de dubbele term 2 · x · 1 = 2x.' }] } }),
+  Q('(3x + 1)² ≤ 12x', RS(9), RS(-6), RS(1), { rel: '≤', noteSq: '9x² − 6x + 1 = (3x − 1)² is een kwadraat, dus D = 0.', reduce: { gate: 'Werk het kwadraat uit en breng 12x naar het linkerlid. Het teken van de ongelijkheid blijft staan.', lines: ['(3x + 1)' + SQ + ' ≤ 12x ' + EQS + ' 9x' + SQ + ' + 6x + 1 ' + M + ' 12x ≤ 0', EQS + ' 9x' + SQ + ' ' + M + ' 6x + 1 ≤ 0'], wrong: [{ h: '9x² + 7x + 1 ≤ 0', why: '12x naar links wordt −12x: 6x − 12x = −6x, niet 6x + 12x.' }, { h: '9x² + 1 ≤ 0', why: '(3x + 1)² = 9x² + 6x + 1: de dubbele term 2 · 3x · 1 = 6x ontbreekt.' }, { h: '9x² − 6x − 1 ≤ 0', why: '1 · 1 = +1: het teken van de constante term blijft +.' }, { h: '9x² − 6x + 1 ≥ 0', why: WSIGN }] } }),
+  Q('0,25x² − x < −0,5', D('0,25'), RS(-1), D('0,5'), { rel: '<', note: 'De otter zwom onder water over een afstand van (3,41 − 0,59) m = 2,82 m.', reduce: { gate: 'Breng −0,5 naar het linkerlid. Het teken van de ongelijkheid blijft staan.', lines: ['0,25x' + SQ + ' ' + M + ' x < ' + M + '0,5 ' + EQS + ' 0,25x' + SQ + ' ' + M + ' x + 0,5 < 0'], wrong: [{ h: '0,25x² − x − 0,5 < 0', why: '−0,5 stond in het rechterlid en wisselt van teken: +0,5.' }, { h: '0,25x² − x + 0,5 > 0', why: WSIGN }, { h: '0,25x² − 0,5x < 0', why: '−x en −0,5 zijn geen gelijksoortige termen: je mag ze niet samen tot −0,5x.' }] } }),
+  Q('2x² − 5 < 3x + 22', RS(2), RS(-3), RS(-27), { rel: '<', reduce: { gate: 'Breng de termen van het rechterlid naar links. Het teken van de ongelijkheid blijft staan.', lines: ['2x' + SQ + ' ' + M + ' 5 < 3x + 22 ' + EQS + ' 2x' + SQ + ' ' + M + ' 5 ' + M + ' 3x ' + M + ' 22 < 0', EQS + ' 2x' + SQ + ' ' + M + ' 3x ' + M + ' 27 < 0'], wrong: [{ h: '2x² − 3x + 27 < 0', why: '−5 − 22 = −27: beide getallen komen links met een minteken.' }, { h: '2x² + 3x − 27 < 0', why: '3x naar links wordt −3x.' }, { h: '2x² − 3x − 17 < 0', why: '5 − 22 = −17, maar de 5 stond al links als −5: −5 − 22 = −27.' }] } }),
+  Q('6x² − x + 8 ≥ 3x² + 4x + 6', RS(3), RS(-5), RS(2), { rel: '≥', reduce: { gate: 'Breng de termen van het rechterlid naar links en voeg gelijksoortige termen samen.', lines: ['6x' + SQ + ' ' + M + ' x + 8 ≥ 3x' + SQ + ' + 4x + 6 ' + EQS + ' 6x' + SQ + ' ' + M + ' x + 8 ' + M + ' 3x' + SQ + ' ' + M + ' 4x ' + M + ' 6 ≥ 0', EQS + ' 3x' + SQ + ' ' + M + ' 5x + 2 ≥ 0'], wrong: [{ h: '3x² + 3x + 2 ≥ 0', why: '−x − 4x = −5x, niet +3x.' }, { h: '9x² − 5x + 2 ≥ 0', why: '3x² naar links wordt −3x²: 6x² − 3x² = 3x².' }, { h: '3x² − 5x + 14 ≥ 0', why: '6 naar links wordt −6: 8 − 6 = 2.' }] } }),
+  Q('5x(x − 2) > 11x − 4', RS(5), RS(-21), RS(4), { rel: '>', reduce: { gate: 'Werk de haakjes uit en breng de termen van het rechterlid naar links.', lines: ['5x(x ' + M + ' 2) > 11x ' + M + ' 4 ' + EQS + ' 5x' + SQ + ' ' + M + ' 10x ' + M + ' 11x + 4 > 0', EQS + ' 5x' + SQ + ' ' + M + ' 21x + 4 > 0'], wrong: [{ h: '5x² + 11x − 6 > 0', why: '−10x − 11x = −21x, en +4 blijft +4.' }, { h: '5x² − 10x + 11x − 4 > 0', why: 'Dit is de ongelijkheid nog niet herleid: voeg de gelijksoortige termen samen en breng alles links.' }, { h: '5x² − 21x + 4 < 0', why: WSIGN }] } }),
+  Q('7x(x + 1) − (x + 2)² ≤ 14', RS(6), RS(3), RS(-18), { rel: '≤', reduce: { gate: 'Werk de haakjes uit en breng alle termen naar het linkerlid.', lines: ['7x(x + 1) ' + M + ' (x + 2)' + SQ + ' ≤ 14 ' + EQS + ' 7x' + SQ + ' + 7x ' + M + ' x' + SQ + ' ' + M + ' 4x ' + M + ' 4 ≤ 14', EQS + ' 6x' + SQ + ' + 3x ' + M + ' 18 ≤ 0'], wrong: [{ h: '8x² + 3x − 18 ≤ 0', why: '(x + 2)² = x² + 4x + 4 en het kwadraat wordt afgetrokken: 7x² − x² = 6x².' }, { h: '6x² + 3x − 4 ≤ 0', why: '14 naar links wordt −14: −4 − 14 = −18.' }, { h: '6x² + 11x − 18 ≤ 0', why: '7x − 4x = 3x, niet 7x + 4x.' }] } }),
+  Q('(2x − 1)² − (x − 3)(x + 3) ≤ 4', RS(3), RS(-4), RS(6), { rel: '≤', reduce: { gate: 'Werk de haakjes uit en breng alle termen naar het linkerlid.', lines: ['(2x ' + M + ' 1)' + SQ + ' ' + M + ' (x ' + M + ' 3)(x + 3) ≤ 4 ' + EQS + ' 4x' + SQ + ' ' + M + ' 4x + 1 ' + M + ' x' + SQ + ' + 9 ≤ 4', EQS + ' 3x' + SQ + ' ' + M + ' 4x + 6 ≤ 0'], wrong: [{ h: '3x² − 4x − 4 ≤ 0', why: '1 + 9 − 4 = 6: alle constante termen naar links.' }, { h: '3x² − 4x + 10 ≤ 0', why: '4 naar links wordt −4: 1 + 9 − 4 = 6.' }, { h: '5x² − 4x + 6 ≤ 0', why: '(x − 3)(x + 3) = x² − 9 wordt afgetrokken: 4x² − x² = 3x².' }, { h: '3x² + 4x + 6 ≤ 0', why: '(2x − 1)² = 4x² − 4x + 1: let op het minteken van −4x.' }] } }),
+  Q('x²/3 − 2x − 1 > x − 1', RR('1/3'), RS(-3), RS(0), { rel: '>', legendF: fr('x' + SQ, 3) + ' ' + M + ' 3x', reduce: { gate: 'Breng de termen van het rechterlid naar links.', lines: [fr('x' + SQ, 3) + ' ' + M + ' 2x ' + M + ' 1 > x ' + M + ' 1 ' + EQS + ' ' + fr('x' + SQ, 3) + ' ' + M + ' 2x ' + M + ' 1 ' + M + ' x + 1 > 0', EQS + ' ' + fr('x' + SQ, 3) + ' ' + M + ' 3x > 0'], wrong: [{ h: fr('x' + SQ, 3) + ' ' + M + ' 3x ' + M + ' 2 > 0', why: '−1 + 1 = 0: de constante termen heffen elkaar op.' }, { h: fr('x' + SQ, 3) + ' ' + M + ' x ' + M + ' 1 > 0', why: '−2x − x = −3x.' }, { h: fr('x' + SQ, 3) + ' ' + M + ' 3x < 0', why: WSIGN }] } }),
+  Q('(3x − x²)/2 ≥ 1', RS(-1), RS(3), RS(-2), { rel: '≥', legendF: M + 'x' + SQ + ' + 3x ' + M + ' 2', reduce: { gate: 'Maak eerst de breuk weg (vermenigvuldig beide leden met 2) en breng dan alles naar links.', lines: [fr('3x ' + M + ' x' + SQ, 2) + ' ≥ 1 ' + EQS + ' 3x ' + M + ' x' + SQ + ' ≥ 2', EQS + ' ' + M + 'x' + SQ + ' + 3x ' + M + ' 2 ≥ 0'], wrong: [{ h: M + 'x' + SQ + ' + 3x ' + M + ' 1 ≥ 0', why: 'Beide leden maal 2 geeft rechterlid 2, niet 1.' }, { h: 'x' + SQ + ' ' + M + ' 3x + 2 ≥ 0', why: 'Je vermenigvuldigde links met 2 maar verwisselde de tekens: x² − 3x + 2 ≤ 0 zou pas juist zijn als je ook het teken van de ongelijkheid omkeerde. Alles naar links geeft −x² + 3x − 2 ≥ 0.' }, { h: M + 'x' + SQ + ' + 3x ' + M + ' 2 > 0', why: WSIGN }] } }),
+  Q('(67 + 66x − x²)/80 ≥ 14', RS(-1), RS(66), RS(-1053), { rel: '≥', legendF: M + 'x' + SQ + ' + 66x ' + M + ' 1053', reduce: { gate: 'Maak de breuk weg (vermenigvuldig beide leden met 80) en breng dan alles naar links.', lines: [fr('67 + 66x ' + M + ' x' + SQ, 80) + ' ≥ 14 ' + EQS + ' 67 + 66x ' + M + ' x' + SQ + ' ≥ 1120', EQS + ' ' + M + 'x' + SQ + ' + 66x ' + M + ' 1053 ≥ 0'], wrong: [{ h: M + 'x' + SQ + ' + 66x ' + M + ' 1053 > 0', why: WSIGN }, { h: M + 'x' + SQ + ' + 66x + 1053 ≥ 0', why: '1120 − 67 = 1053, naar links met een minteken.' }, { h: 'x' + SQ + ' ' + M + ' 66x + 1053 ≥ 0', why: 'Je wisselde alle tekens maar niet het teken van de ongelijkheid. x² − 66x + 1053 ≤ 0 zou gelijkwaardig zijn; herleiden tot nul geeft −x² + 66x − 1053 ≥ 0.' }] } }),
+];
+function qL2(it) {
+  it.show0 = {}; it.hideF = true;
+  const steps = [stepReduce(it, 6), stepABC(it, 4)];
+  return Object.assign(it, { steps, si: 0, work: [], answer: () => `${it.given} ${EQS} ${stdHTML(it)}` });
+}
+
+// ---------- level 4: volledige ongelijkheid ----------
+const L4 = L2.map(it => Object.assign({}, it, { reduce: it.reduce && Object.assign({}, it.reduce, { wrong: it.reduce.wrong.slice() }) })).concat([
+  Q('x² − 5x − 24 ≤ 0', RS(1), RS(-5), RS(-24), { rel: '≤' }),
+  Q('x² + 7x + 6 < 0', RS(1), RS(7), RS(6), { rel: '<' }),
+  Q('2x² + 5x + 2 ≥ 0', RS(2), RS(5), RS(2), { rel: '≥' }),
+  Q('−x² + 4x − 3 ≤ 0', RS(-1), RS(4), RS(-3), { rel: '≤' }),
+  Q('−3x² + 5x + 2 > 0', RS(-3), RS(5), RS(2), { rel: '>' }),
+  Q('−x² + 2x − 1 ≥ 0', RS(-1), RS(2), RS(-1), { rel: '≥' }),
+  Q('−x² − 2x + 3 > 0', RS(-1), RS(-2), RS(3), { rel: '>' }),
+  Q('(x − 3)(x + 4)/2 + ¼(x² + x + 1) < −23/4', RR('3/4'), RR('1/4'), RS(0), { rel: '<', legendF: fr('3x' + SQ + ' + x', 4), reduce: { gate: 'Werk de haakjes uit en breng −23/4 naar links. Werk met breuken.', lines: [fr('(x ' + M + ' 3)(x + 4)', 2) + ' + ' + fr('1', 4) + '(x' + SQ + ' + x + 1) < ' + M + fr('23', 4) + ' ' + EQS + ' ' + fr('x' + SQ + ' + x ' + M + ' 12', 2) + ' + ' + fr('x' + SQ + ' + x + 1', 4) + ' + ' + fr('23', 4) + ' < 0', EQS + ' ' + fr('3x' + SQ + ' + x', 4) + ' < 0'], wrong: [{ h: fr('3x' + SQ + ' + x', 4) + ' + ' + fr('23', 4) + ' < 0', why: '−23/4 stond rechts en wisselt van teken: +23/4, en het hoort bij het linkerlid.' }, { h: fr('3x' + SQ + ' + x ' + M + ' 12', 4) + ' < 0', why: '−12 · 2/4 = −6 en +23/4 + 1/4 = +6: de constante termen heffen elkaar op.' }, { h: fr('3x' + SQ + ' + x', 4) + ' > 0', why: WSIGN }] } }),
+]);
+function qL4(it) {
+  it.show0 = {}; it.hideF = !!it.reduce;
+  const sd = signData(it);
+  const steps = [];
+  if (it.reduce) steps.push(stepReduce(it, 2));
+  steps.push(stepRoots(it, it.reduce ? 3 : 4, { cases: true, lines: rootsLines(it) }));
+  steps.push(stepSigns(it, it.reduce ? 2 : 3));
+  steps.push(stepSet(it, 3, sd.exp));
+  const setStep = steps[steps.length - 1];
+  return Object.assign(it, { steps, si: 0, work: [], answer: () => `${it.given} ${AR} V = ${setStep.V}` });
+}
+
+// ---------- level 6: toepassingen ----------
+const TUNDER = 'Onder de x-as betekent f(x) < 0: daar is de functiewaarde negatief.';
+const TABOVE = 'Boven de x-as betekent f(x) > 0: daar is de functiewaarde positief.';
+const L6 = [
+  Q('f(x) = x² − 6x', RS(1), RS(-6), RS(0), { rel: '<', ctx: 'Voor welke x-waarden ligt de grafiek van f <b>onder</b> de x-as?', translate: { ok: 'x² − 6x < 0', gate: 'Onder de x-as zijn de functiewaarden negatief. Welke ongelijkheid moet je oplossen?', insight: TUNDER, wrong: [{ h: 'x² − 6x > 0', why: 'Boven de x-as is f(x) > 0; hier vraaggen ze naar onder de as.' }, { h: 'x² − 6x ≤ 0', why: 'Op de x-as is f(x) = 0, niet onder: kies strikt <.' }, { h: 'x² − 6x = 0', why: 'Dat geeft alleen de snijpunten met de x-as, niet waar de grafiek onder de as ligt.' }] } }),
+  Q('f(x) = x² − 6x', RS(1), RS(-6), RS(0), { rel: '>', ctx: 'Voor welke x-waarden ligt de grafiek van f <b>boven</b> de x-as?', translate: { ok: 'x² − 6x > 0', gate: 'Boven de x-as zijn de functiewaarden positief. Welke ongelijkheid moet je oplossen?', insight: TABOVE, wrong: [{ h: 'x² − 6x < 0', why: 'Onder de x-as is f(x) < 0; hier vragen ze naar boven de as.' }, { h: 'x² − 6x ≥ 0', why: 'Op de x-as is f(x) = 0, niet boven: kies strikt >.' }, { h: 'x² − 6x = 0', why: 'Dat geeft alleen de snijpunten met de x-as.' }] } }),
+  Q('f(x) = −x² − 2x + 5', RS(-1), RS(-2), RS(5), { rel: '<', ctx: 'Voor welke x-waarden ligt de grafiek van f <b>onder</b> de x-as?', translate: { ok: '−x² − 2x + 5 < 0', gate: 'Onder de x-as zijn de functiewaarden negatief. Welke ongelijkheid moet je oplossen?', insight: TUNDER, wrong: [{ h: '−x² − 2x + 5 > 0', why: 'Boven de x-as is f(x) > 0; hier vragen ze naar onder de as.' }, { h: '−x² − 2x + 5 ≤ 0', why: 'Op de x-as is f(x) = 0, niet onder: kies strikt <.' }, { h: 'x² + 2x − 5 < 0', why: 'Je wisselde de tekens zonder het teken van de ongelijkheid om te keren; bovendien is dit niet de gegeven functie.' }] } }),
+  Q('f(x) = −x² − 2x + 5', RS(-1), RS(-2), RS(5), { rel: '>', ctx: 'Voor welke x-waarden ligt de grafiek van f <b>boven</b> de x-as?', translate: { ok: '−x² − 2x + 5 > 0', gate: 'Boven de x-as zijn de functiewaarden positief. Welke ongelijkheid moet je oplossen?', insight: TABOVE, wrong: [{ h: '−x² − 2x + 5 < 0', why: 'Onder de x-as is f(x) < 0; hier vragen ze naar boven de as.' }, { h: '−x² − 2x + 5 ≥ 0', why: 'Op de x-as is f(x) = 0, niet boven: kies strikt >.' }, { h: 'x² + 2x − 5 > 0', why: 'Je wisselde de tekens zonder het teken van de ongelijkheid om te keren.' }] } }),
+  Q('f(x) = x²/3 − 2x − 1 en g(x) = x − 1', RR('1/3'), RS(-3), RS(0), { rel: '>', legendF: fr('x' + SQ, 3) + ' ' + M + ' 3x', gHTML: 'g(x)', ctx: 'Voor welke waarden van x ligt de grafiek van f <b>boven</b> de grafiek van g?', translate: { ok: fr('x' + SQ, 3) + ' ' + M + ' 2x ' + M + ' 1 > x ' + M + ' 1', gate: 'De grafiek van f ligt boven die van g waar f(x) > g(x). Welke ongelijkheid moet je oplossen?', insight: 'Boven de grafiek van g betekent f(x) > g(x).', wrong: [{ h: fr('x' + SQ, 3) + ' ' + M + ' 2x ' + M + ' 1 < x ' + M + ' 1', why: 'Onder de grafiek van g is f(x) < g(x); hier vragen ze naar boven.' }, { h: fr('x' + SQ, 3) + ' ' + M + ' 2x ' + M + ' 1 = x ' + M + ' 1', why: 'Dat geeft alleen de snijpunten van beide grafieken.' }] }, reduce: { gate: 'Breng de termen van het rechterlid naar links.', lines: [fr('x' + SQ, 3) + ' ' + M + ' 2x ' + M + ' 1 > x ' + M + ' 1 ' + EQS + ' ' + fr('x' + SQ, 3) + ' ' + M + ' 2x ' + M + ' 1 ' + M + ' x + 1 > 0', EQS + ' ' + fr('x' + SQ, 3) + ' ' + M + ' 3x > 0'], wrong: [{ h: fr('x' + SQ, 3) + ' ' + M + ' 3x ' + M + ' 2 > 0', why: '−1 + 1 = 0: de constante termen heffen elkaar op.' }, { h: fr('x' + SQ, 3) + ' ' + M + ' x ' + M + ' 1 > 0', why: '−2x − x = −3x.' }, { h: fr('x' + SQ, 3) + ' ' + M + ' 3x < 0', why: WSIGN }] } }),
+  Q('f(x) = ⅔x² − x + ⅓ en g(x) = ½x² − ½x', RR('1/6'), RR('-1/2'), RR('1/3'), { rel: '<', legendF: fr('x' + SQ, 6) + ' ' + M + ' ' + fr('x', 2) + ' + ' + fr('1', 3), gHTML: 'g(x)', ctx: 'Voor welke waarden van x ligt de grafiek van f <b>onder</b> de grafiek van g?', translate: { ok: fr('2x' + SQ, 3) + ' ' + M + ' x + ' + fr('1', 3) + ' < ' + fr('x' + SQ, 2) + ' ' + M + ' ' + fr('x', 2), gate: 'De grafiek van f ligt onder die van g waar f(x) < g(x). Welke ongelijkheid moet je oplossen?', insight: 'Onder de grafiek van g betekent f(x) < g(x).', wrong: [{ h: fr('2x' + SQ, 3) + ' ' + M + ' x + ' + fr('1', 3) + ' > ' + fr('x' + SQ, 2) + ' ' + M + ' ' + fr('x', 2), why: 'Boven de grafiek van g is f(x) > g(x); hier vragen ze naar onder.' }, { h: fr('2x' + SQ, 3) + ' ' + M + ' x + ' + fr('1', 3) + ' = ' + fr('x' + SQ, 2) + ' ' + M + ' ' + fr('x', 2), why: 'Dat geeft alleen de snijpunten van beide grafieken.' }] }, reduce: { gate: 'Trek g(x) af van f(x): breng alle termen naar het linkerlid en voeg samen.', lines: [fr('2x' + SQ, 3) + ' ' + M + ' x + ' + fr('1', 3) + ' ' + M + ' (' + fr('x' + SQ, 2) + ' ' + M + ' ' + fr('x', 2) + ') < 0 ' + EQS + ' ' + fr('2x' + SQ, 3) + ' ' + M + ' x + ' + fr('1', 3) + ' ' + M + ' ' + fr('x' + SQ, 2) + ' + ' + fr('x', 2) + ' < 0', EQS + ' ' + fr('x' + SQ, 6) + ' ' + M + ' ' + fr('x', 2) + ' + ' + fr('1', 3) + ' < 0'], wrong: [{ h: fr('x' + SQ, 6) + ' + ' + fr('x', 2) + ' + ' + fr('1', 3) + ' < 0', why: '−x + x/2 = −x/2, niet +x/2.' }, { h: fr('2x' + SQ, 3) + ' ' + M + ' x + ' + fr('1', 3) + ' ' + M + ' ' + fr('x' + SQ, 2) + ' ' + M + ' ' + fr('x', 2) + ' < 0', why: 'Dit is de ongelijkheid nog niet herleid: voeg de gelijksoortige termen samen.' }, { h: fr('x' + SQ, 6) + ' ' + M + ' ' + fr('x', 2) + ' ' + M + ' ' + fr('1', 3) + ' < 0', why: '⅓ komt van f en blijft +⅓: 0 − (−x/2)… let op: f − g = ⅙x² − ½x + ⅓.' }] } }),
+  Q('0,25x² − x < −0,5', D('0,25'), RS(-1), D('0,5'), { rel: '<', ctx: 'Otter: de duik volgt y = 0,25x² − x (x en y in m); de waterspiegel is y = −0,5. Over welke afstand was de otter onder water?', afstandQ: 'Over welke afstand was de otter onder water?', reduce: L2[3].reduce }),
+  Q('0,25x² − x ≤ −0,75', D('0,25'), RS(-1), D('0,75'), { rel: '≤', ctx: 'Otter: de omheining staat 0,75 m onder de oeverkant (y = −0,75). Over welke afstand was de otter dieper dan het laagste punt van de omheining?', afstandQ: 'Over welke afstand was de otter minstens 0,75 m diep?', reduce: { gate: 'Breng −0,75 naar het linkerlid. Het teken van de ongelijkheid blijft staan.', lines: ['0,25x' + SQ + ' ' + M + ' x ≤ ' + M + '0,75 ' + EQS + ' 0,25x' + SQ + ' ' + M + ' x + 0,75 ≤ 0'], wrong: [{ h: '0,25x² − x − 0,75 ≤ 0', why: '−0,75 stond in het rechterlid en wisselt van teken: +0,75.' }, { h: '0,25x² − x + 0,75 ≥ 0', why: WSIGN }, { h: '0,25x² − 0,75x ≤ 0', why: '−x en −0,75 zijn geen gelijksoortige termen.' }] } }),
+  Q('(3x − x²)/2 ≥ 1', RS(-1), RS(3), RS(-2), { rel: '≥', legendF: M + 'x' + SQ + ' + 3x ' + M + ' 2', ctx: 'Hert: de sprong volgt y = (3x − x²)/2 (x en y in m). Over welke afstand is het hert minstens één meter hoog?', afstandQ: 'Over welke afstand is het hert minstens één meter hoog?', reduce: { gate: 'Maak de breuk weg (vermenigvuldig beide leden met 2) en breng dan alles naar links.', lines: [fr('3x ' + M + ' x' + SQ, 2) + ' ≥ 1 ' + EQS + ' 3x ' + M + ' x' + SQ + ' ≥ 2', EQS + ' ' + M + 'x' + SQ + ' + 3x ' + M + ' 2 ≥ 0'], wrong: [{ h: M + 'x' + SQ + ' + 3x ' + M + ' 1 ≥ 0', why: 'Beide leden maal 2 geeft rechterlid 2, niet 1.' }, { h: 'x' + SQ + ' ' + M + ' 3x + 2 ≥ 0', why: 'Alles naar links geeft −x² + 3x − 2 ≥ 0; x² − 3x + 2 ≤ 0 zou pas juist zijn met een omgekeerd teken.' }, { h: M + 'x' + SQ + ' + 3x ' + M + ' 2 > 0', why: WSIGN }] } }),
+  Q('(67 + 66x − x²)/80 ≥ 14', RS(-1), RS(66), RS(-1053), { rel: '≥', legendF: M + 'x' + SQ + ' + 66x ' + M + ' 1053', ctx: 'Discus: de baan volgt d(x) = (67 + 66x − x²)/80 (x en y in m). Over welke (horizontale) afstand vliegt de discus minstens 14 m hoog?', afstandQ: 'Over welke afstand vliegt de discus minstens 14 m hoog?', reduce: { gate: 'Maak de breuk weg (vermenigvuldig beide leden met 80) en breng dan alles naar links.', lines: [fr('67 + 66x ' + M + ' x' + SQ, 80) + ' ≥ 14 ' + EQS + ' 67 + 66x ' + M + ' x' + SQ + ' ≥ 1120', EQS + ' ' + M + 'x' + SQ + ' + 66x ' + M + ' 1053 ≥ 0'], wrong: [{ h: M + 'x' + SQ + ' + 66x ' + M + ' 1053 > 0', why: WSIGN }, { h: M + 'x' + SQ + ' + 66x + 1053 ≥ 0', why: '1120 − 67 = 1053, naar links met een minteken.' }, { h: 'x' + SQ + ' ' + M + ' 66x + 1053 ≥ 0', why: 'Je wisselde alle tekens maar niet het teken van de ongelijkheid.' }] } }),
+];
+function qL6(it) {
+  it.show0 = {}; it.hideF = !!(it.reduce || it.translate);
+  if (it.translate && !it.reduce) it.hideF = true;
+  const sd = signData(it), steps = [];
+  const hasT = !!it.translate, hasR = !!it.reduce, hasA = !!it.afstandQ;   // per vraag samen 10 punten
+  if (hasT) steps.push(stepTranslate(it, 2));
+  if (hasR) steps.push(stepReduce(it, 2));
+  steps.push(stepRoots(it, hasR ? 2 : 3, { cases: true, lines: rootsLines(it) }));
+  steps.push(stepSigns(it, 2));
+  steps.push(stepSet(it, (hasR || hasA) ? 2 : 3, sd.exp));
+  if (hasA) steps.push(stepAfstand(it, 2));
+  const setStep = steps[steps.length - (it.afstandQ ? 2 : 1)];
+  return Object.assign(it, { steps, si: 0, work: [], answer: () => `${it.given} ${AR} V = ${setStep.V}${it.afstandQ ? ', afstand ' + steps[steps.length - 1].typing[0] + ' m' : ''}` });
+}
+
+// ---------- level 5: product van factoren ----------
+// per item: given (ongelijkheid), rel, fHTML (linkerlid), factors = [{ html, P }], rootLines (uitwerking per factor)
+const sgn = x => x > 1e-9 ? '+' : x < -1e-9 ? '−' : '0';
+function prepProduct(it) {
+  it.P = it.factors.map(f => f.P).reduce(mulP);
+  const all = [];
+  it.factors.forEach(f => {
+    const sol = f.P.length === 2 ? null : solve({ a: f.P[0], b: f.P[1], c: f.P[2] });
+    f.rts = f.P.length === 2 ? [rDiv(rNeg(f.P[1]), f.P[0])] : (sol.kind === 'irr' ? sol.xr : sol.kind === 'one' ? [sol.roots[0], sol.roots[0]] : sol.roots);   // een dubbele wortel telt tweemaal
+    f.rts.forEach(r => all.push({ x: rNum(r), r: (r.n !== undefined && sol && sol.kind !== 'irr') || f.P.length === 2 ? r : null, f }));
+  });
+  all.sort((a, b) => a.x - b.x);
+  const roots = [], exact = [], cnt = [];
+  all.forEach(o => { const last = roots[roots.length - 1]; if (last !== undefined && Math.abs(o.x - last) < 1e-9) { cnt[cnt.length - 1]++; if (!exact[exact.length - 1]) exact[exact.length - 1] = o.r; } else { roots.push(o.x); exact.push(o.r); cnt.push(1); } });
+  it.roots = roots; it.rootExact = exact; it.rootStrs = roots.map(fmtRoot); it.doubleAt = cnt.map(c => c >= 2);
+  it.kind = 'prod';
+  const bps = roots, n = bps.length + 1, mids = [];
+  for (let i = 0; i < n; i++) mids.push(i === 0 ? bps[0] - 1 : i === n - 1 ? bps[n - 2] + 1 : (bps[i - 1] + bps[i]) / 2);
+  it.signs = mids.map(m => sgn(evalP(it.P, m)));
+  it.factors.forEach(f => {
+    const cells = [];
+    for (let i = 0; i < n; i++) { cells.push(sgn(evalP(f.P, mids[i]))); if (i < n - 1) cells.push(Math.abs(evalP(f.P, bps[i])) < 1e-9 ? '0' : ''); }
+    f.cells = cells;
+  });
+  it.legendF = it.fHTML; it.curveWord = 'grafiek';
+  return it;
+}
+const F2 = (html, a, b) => ({ html, P: [a, b] });
+const F3 = (html, a, b, c) => ({ html, P: [a, b, c] });
+const L5 = [
+  prepProduct({ given: '(x − 2)(x² − x − 12) ≥ 0', rel: '≥', fHTML: '(x − 2)(x² − x − 12)', factors: [F2('x − 2', RS(1), RS(-2)), F3('x² − x − 12', RS(1), RS(-1), RS(-12))], rootLines: ['x ' + M + ' 2 = 0 ' + AR + ' x = 2', 'x' + SQ + ' ' + M + ' x ' + M + ' 12 = 0 ' + AR + ' x = ' + M + '3 of x = 4'] }),
+  prepProduct({ given: '(x² − 9)(x² + 2x − 15) < 0', rel: '<', fHTML: '(x² − 9)(x² + 2x − 15)', factors: [F3('x² − 9', RS(1), RS(0), RS(-9)), F3('x² + 2x − 15', RS(1), RS(2), RS(-15))], rootLines: ['x' + SQ + ' ' + M + ' 9 = 0 ' + AR + ' x = ' + M + '3 of x = 3', 'x' + SQ + ' + 2x ' + M + ' 15 = 0 ' + AR + ' x = ' + M + '5 of x = 3'] }),
+  prepProduct({ given: '(x − 2)(x² + 7x + 10) < 0', rel: '<', fHTML: '(x − 2)(x² + 7x + 10)', factors: [F2('x − 2', RS(1), RS(-2)), F3('x² + 7x + 10', RS(1), RS(7), RS(10))], rootLines: ['x ' + M + ' 2 = 0 ' + AR + ' x = 2', 'x' + SQ + ' + 7x + 10 = 0 ' + AR + ' x = ' + M + '5 of x = ' + M + '2'] }),
+  prepProduct({ given: '(x² − 4)(x² + 9x + 18) ≥ 0', rel: '≥', fHTML: '(x² − 4)(x² + 9x + 18)', factors: [F3('x² − 4', RS(1), RS(0), RS(-4)), F3('x² + 9x + 18', RS(1), RS(9), RS(18))], rootLines: ['x' + SQ + ' ' + M + ' 4 = 0 ' + AR + ' x = ' + M + '2 of x = 2', 'x' + SQ + ' + 9x + 18 = 0 ' + AR + ' x = ' + M + '6 of x = ' + M + '3'] }),
+  prepProduct({ given: '(2x² − x)(x² − 3x − 4) ≤ 0', rel: '≤', fHTML: '(2x² − x)(x² − 3x − 4)', factors: [F3('2x² − x', RS(2), RS(-1), RS(0)), F3('x² − 3x − 4', RS(1), RS(-3), RS(-4))], rootLines: ['2x' + SQ + ' ' + M + ' x = 0 ' + AR + ' x(2x ' + M + ' 1) = 0 ' + AR + ' x = 0 of x = 0,5', 'x' + SQ + ' ' + M + ' 3x ' + M + ' 4 = 0 ' + AR + ' x = ' + M + '1 of x = 4'] }),
+  prepProduct({ given: 'x(x² − 2x − 3) < 0', rel: '<', fHTML: 'x(x² − 2x − 3)', factors: [F2('x', RS(1), RS(0)), F3('x² − 2x − 3', RS(1), RS(-2), RS(-3))], rootLines: ['x = 0', 'x' + SQ + ' ' + M + ' 2x ' + M + ' 3 = 0 ' + AR + ' x = ' + M + '1 of x = 3'] }),
+  prepProduct({ given: 'x(3x² − 7x + 2)(x² + 1) ≤ 0', rel: '≤', fHTML: 'x(3x² − 7x + 2)(x² + 1)', factors: [F2('x', RS(1), RS(0)), F3('3x² − 7x + 2', RS(3), RS(-7), RS(2)), F3('x² + 1', RS(1), RS(0), RS(1))], rootLines: ['x = 0', '3x' + SQ + ' ' + M + ' 7x + 2 = 0 ' + AR + ' x = 1/3 ' + APPX + ' 0,33 of x = 2', 'x' + SQ + ' + 1 = 0 heeft geen reële oplossingen: deze factor is altijd positief'] }),
+  prepProduct({ given: '(x − 1)²(x + 2) > 0', rel: '>', fHTML: '(x − 1)²(x + 2)', factors: [F3('(x − 1)²', RS(1), RS(-2), RS(1)), F2('x + 2', RS(1), RS(2))], rootLines: ['(x ' + M + ' 1)' + SQ + ' = 0 ' + AR + ' x = 1 (dubbele nulwaarde)', 'x + 2 = 0 ' + AR + ' x = ' + M + '2'] }),
+  prepProduct({ given: '(x + 3)(x² − 4x − 5) ≤ 0', rel: '≤', fHTML: '(x + 3)(x² − 4x − 5)', factors: [F2('x + 3', RS(1), RS(3)), F3('x² − 4x − 5', RS(1), RS(-4), RS(-5))], rootLines: ['x + 3 = 0 ' + AR + ' x = ' + M + '3', 'x' + SQ + ' ' + M + ' 4x ' + M + ' 5 = 0 ' + AR + ' x = ' + M + '1 of x = 5'] }),
+  prepProduct({ given: 'x(2x − 1)(x − 3) ≥ 0', rel: '≥', fHTML: 'x(2x − 1)(x − 3)', factors: [F2('x', RS(1), RS(0)), F2('2x − 1', RS(2), RS(-1)), F2('x − 3', RS(1), RS(-3))], rootLines: ['x = 0', '2x ' + M + ' 1 = 0 ' + AR + ' x = 0,5', 'x ' + M + ' 3 = 0 ' + AR + ' x = 3'] }),
+];
+const prodCells = (q, row) => { const cells = []; for (let i = 0; i < row.length; i++) { cells.push(row[i]); if (i < row.length - 1) cells.push('0'); } return cells; };
+function stepProduct(q, pts) {
+  const exp = q.signs.slice(), n = exp.length, state = exp.map(() => '');
+  const rowsOf = prod => q.factors.map(f => ({ label: f.html, cells: f.cells })).concat([{ label: `f(x) = ${q.legendF}`, cells: prodCells(q, prod) }]);
+  const rule = `Vermenigvuldig per kolom de tekens van de factoren: + ${MD} + = +, + ${MD} ${M} = ${M}, ${M} ${MD} ${M} = +. Op een nulwaarde is het product 0.`;
+  const whyFor = st => {
+    if (st.every((s, i) => s === (exp[i] === '+' ? '−' : '+'))) return `Je zette alle tekens omgekeerd. ${rule}`;
+    const wrong = st.map((s, i) => s !== exp[i]);
+    for (let j = 0; j < q.roots.length; j++) if (q.doubleAt[j] && st[j] !== st[j + 1] && (wrong[j] || wrong[j + 1]) && exp[j] === exp[j + 1]) return `In x = ${q.rootStrs[j]} zijn twee factoren samen nul (een dubbele nulwaarde): het teken van het product verandert daar niet. ${rule}`;
+    if (wrong.some((w, i) => w && exp[i] === '+' && q.signs[i] === '+' && st[i] === '−' && i > 0 && i < n - 1)) return `Let op: ${M} ${MD} ${M} = +. Twee negatieve factoren geven een positief product. ${rule}`;
+    return rule;
+  };
+  return {
+    n: 'Tekenverloop', title: 'Zet het teken van het product in de laatste rij.', sub: 'De rijen van de factoren staan er al: vermenigvuldig per kolom de tekens.', mode: 'multi', pts, state, exp: [exp], n,
+    hint: 'Tik op een vakje voor +, tik nog eens voor −.',
+    render: () => tableMultiHTML(q.rootStrs, rowsOf(state.map((c, i) => `<button type="button" class="sg${c ? ' on' : ''}" data-i="${i}">${c || '?'}</button>`))),
+    cycle(i) { state[i] = state[i] === '' ? '+' : state[i] === '+' ? '−' : '+'; ansEl.querySelectorAll('button.sg').forEach(b => { const j = +b.dataset.i; b.textContent = state[j] || '?'; b.classList.toggle('on', !!state[j]); }); },
+    check() {
+      if (state.some(s => s === '')) return { ok: false, pts: 0, head: 'Nog niet alle vakjes hebben een teken.', why: 'Vul elk vakje van de laatste rij in met het teken van het product.', lines: [], noop: true };
+      const ok = state.every((s, i) => s === exp[i]);
+      return { ok, pts: ok ? pts : 0, head: ok ? 'Juist: de tekentabel klopt.' : 'Fout: de tekens van het product kloppen niet helemaal.', why: ok ? rule : whyFor(state), lines: [{ h: tableMultiHTML(q.rootStrs, rowsOf(exp)) }], reveal: () => {} };
+    },
+  };
+}
+function qL5(it) {
+  it.show0 = {};
+  const steps = [stepRoots(it, 4, { name: 'Nulwaarden', title: 'Bepaal de nulwaarden van elke factor, van klein naar groot.', lines: it.rootLines }), stepProduct(it, 3), stepSet(it, 3, it.signs)];
+  return Object.assign(it, { steps, si: 0, work: [], answer: () => `${it.given} ${AR} V = ${steps[2].V}` });
+}
+
+const LEVELS = [
+  { n: 1, name: 'Tekenverloop', desc: 'Nulwaarden bepalen (D < 0, D = 0, D > 0) en de tekens van f in de tabel zetten.', gen: () => shuffle(L1).slice(0, NQ).map(qL1) },
+  { n: 2, name: 'Herleiden tot nul', desc: 'Haakjes, termen aan beide kanten en kommagetallen: breng alles naar het linkerlid en lees a, b en c af.', gen: () => shuffle(L2).slice(0, NQ).map(qL2) },
+  { n: 3, name: 'Oplossingenverzameling', desc: 'V aflezen uit een kant-en-klare tekentabel en voorstellen op de getallenas.', gen: () => shuffle(L3).slice(0, NQ).map(qL3) },
+  { n: 4, name: 'Volledige ongelijkheid', desc: 'De hele keten: herleiden, nulwaarden, tekentabel, V op de getallenas.', gen: () => shuffle(L4).slice(0, NQ).map(qL4) },
+  { n: 5, name: 'Product van factoren', desc: 'Eén tekentabel met een rij per factor; de nulwaarden bovenaan van klein naar groot.', gen: () => shuffle(L5).slice(0, NQ).map(qL5) },
+  { n: 6, name: 'Toepassingen', desc: 'Grafiek onder of boven de x-as of van een andere functie; otter, hert en discus.', gen: () => shuffle(L6).map(qL6) },
+];
+renderStart();
+</script>
+</body>
+</html>
