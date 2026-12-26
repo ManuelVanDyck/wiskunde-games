@@ -1026,7 +1026,7 @@ function stepProduct(q, pts) {
     return rule;
   };
   return {
-    n: 'Tekenverloop', title: 'Zet het teken van het product in de laatste rij.', sub: 'De rijen van de factoren staan er al: vermenigvuldig per kolom de tekens.', mode: 'multi', pts, state, exp: [exp], n,
+    n: 'Tekenverloop', title: 'Zet het teken van het product in de laatste rij.', sub: 'De rijen van de factoren staan er al: vermenigvuldig per kolom de tekens.', mode: 'multi', pts, state, exp: [exp], nIv: n,
     hint: 'Tik op een vakje voor +, tik nog eens voor −.',
     render: () => tableMultiHTML(q.rootStrs, rowsOf(state.map((c, i) => `<button type="button" class="sg${c ? ' on' : ''}" data-i="${i}">${c || '?'}</button>`))),
     cycle(i) { state[i] = state[i] === '' ? '+' : state[i] === '+' ? '−' : '+'; ansEl.querySelectorAll('button.sg').forEach(b => { const j = +b.dataset.i; b.textContent = state[j] || '?'; b.classList.toggle('on', !!state[j]); }); },
