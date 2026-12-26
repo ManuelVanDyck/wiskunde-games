@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wortelwijs — vierkantsvergelijkingen oplossen in vier stappen</title>
+<style>
+  :root { --rood:#e53013; --groen:#4c8077; --oranje:#f7931e; --creme:#fee4cc; --ink:#1f2937; --mute:#6b7280; --lijn:#e5e7eb; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:#f8fafc; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 12px 14px 20px; }
+  h1 { font-size: 1.6rem; margin: 6px 0 2px; letter-spacing:-0.01em; }
+  h1 span { color:var(--rood); }
+  h2 { margin:0 0 4px; font-size:1.25rem; }
+  .sub { color:var(--mute); font-size:.95rem; margin:0 0 12px; }
+  .btn { font:inherit; font-weight:700; border:0; border-radius:12px; padding:10px 18px; cursor:pointer; background:var(--rood); color:#fff; }
+  .btn.sec { background:#fff; color:var(--ink); border:1.5px solid var(--lijn); font-weight:600; }
+  .card { background:#fff; border:1px solid var(--lijn); border-radius:16px; padding:12px 14px; }
+  /* startscherm */
+  .levels { display:grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap:10px; margin-bottom:12px; }
+  .lvl { text-align:left; font:inherit; color:inherit; background:#fff; border:1.5px solid var(--lijn); border-radius:16px; padding:12px 14px; display:flex; gap:12px; align-items:flex-start; transition: transform .12s, border-color .12s; cursor:pointer; }
+  button.lvl:hover { transform: translateY(-2px); border-color:var(--rood); }
+  .lvl .n { width:34px; height:34px; border-radius:50%; background:var(--creme); color:var(--rood); font-weight:800; display:grid; place-items:center; flex:none; }
+  .lvl b { display:block; font-size:1rem; }
+  .lvl small { color:var(--mute); display:block; line-height:1.35; margin-top:2px; }
+  .lvl .best { color:var(--groen); font-weight:700; font-size:.85rem; margin-top:4px; display:block; }
+  .lvl.locked { cursor:default; opacity:.7; }
+  .lvl.locked .n { background:#e5e7eb; color:var(--mute); }
+  .lvl.locked small:last-child { color:var(--rood); }
+  .setting { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .setting .sw { display:inline-flex; border:1.5px solid var(--lijn); border-radius:10px; overflow:hidden; }
+  .setting .sw button { font:inherit; font-weight:600; padding:6px 12px; border:0; background:#fff; color:var(--mute); cursor:pointer; }
+  .setting .sw button.on { background:var(--groen); color:#fff; }
+  /* speelscherm */
+  .top { display:flex; align-items:center; justify-content:space-between; gap:8px 14px; margin-bottom:8px; flex-wrap:wrap; }
+  .top .name { font-weight:700; }
+  .stats { display:flex; gap:14px; font-size:.9rem; color:var(--mute); margin-left:auto; }
+  .stats b { color:var(--ink); font-size:1.05rem; }
+  .stats .tc { color:var(--ink); font-weight:700; font-variant-numeric: tabular-nums; }
+  .grid { display:grid; grid-template-columns: 1fr; gap:8px; }
+  .stage { background:#fff; border:1px solid var(--lijn); border-radius:16px; padding:4px; }
+  svg#c { width:100%; height:auto; display:block; touch-action: manipulation; user-select:none; -webkit-user-select:none; }
+  .q { background:var(--creme); border-radius:14px; padding:10px 14px; line-height:1.4; }
+  .q .eq { font-size:1.45rem; font-weight:700; }
+  .q .st { margin-top:4px; font-size:1rem; }
+  .q .st b { color:var(--rood); font-weight:700; }
+  .q .h { display:block; font-size:.86rem; color:var(--mute); margin-top:2px; }
+  .work { margin-top:6px; font-size:.92rem; line-height:1.55; color:#374151; }
+  .work .cap { font-size:.78rem; color:var(--mute); text-transform:uppercase; letter-spacing:.05em; }
+  .work div { padding-left:10px; border-left:3px solid var(--oranje); margin-top:3px; }
+  .fr { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; line-height:1.05; font-size:.78em; margin:0 3px; }
+  .fr i { font-style:normal; padding:0 4px; }
+  .fr i:first-child { border-bottom:1.5px solid currentColor; }
+  .legend { display:flex; gap:14px; font-size:.82rem; color:var(--mute); margin-top:8px; flex-wrap:wrap; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:middle; }
+  .legend i.dash { width:14px; height:0; border-top:2px dashed #6b7280; border-radius:0; vertical-align:middle; }
+  @media (max-width: 859px) { .legend .long { display:none; } }
+  /* antwoordzone */
+  .ans { margin-top:8px; }
+  .fields { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+  .fld { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:10px; border:1.5px solid var(--lijn); background:#fff; font-size:1.1rem; min-width:84px; min-height:40px; cursor:pointer; }
+  .fld.on { border-color:var(--rood); background:#fff7ed; }
+  .fld b { font-weight:700; min-width:1.2em; }
+  .fld .ph { color:#9ca3af; }
+  .pad { display:grid; grid-template-columns: repeat(5, 1fr); gap:6px; }
+  .pad button { font:inherit; font-size:1.15rem; font-weight:600; padding:0; height:44px; border-radius:10px; border:1.5px solid var(--lijn); background:#fff; color:var(--ink); cursor:pointer; display:grid; place-items:center; }
+  .pad button:hover, .pad button:focus-visible { border-color:var(--rood); outline:none; }
+  .pad button.fn { background:#f1f5f9; }
+  .pad button.ok { background:var(--rood); color:#fff; border-color:var(--rood); font-weight:800; }
+  .pad button svg { width:20px; height:14px; }
+  .tip { min-height:20px; font-size:.84rem; color:var(--mute); margin-top:6px; }
+  .gate { background:#fff; border:1.5px dashed var(--oranje); border-radius:14px; padding:12px 14px; margin-top:8px; }
+  .gate .gt { font-weight:800; font-size:.76rem; color:#b45309; text-transform:uppercase; letter-spacing:.06em; }
+  .gate .gp { margin:5px 0 10px; line-height:1.45; }
+  /* feedback */
+  .fb { min-height: 76px; border-radius:14px; padding:10px 14px; margin-top:8px; font-size:.96rem; line-height:1.45; border:1.5px solid var(--lijn); background:#fff; }
+  .fb.ok { background:#ecfdf5; border-color:#a7f3d0; }
+  .fb.near { background:#fff7ed; border-color:#fed7aa; }
+  .fb.bad { background:#fef2f2; border-color:#fecaca; }
+  .fb .why { color:#374151; margin-top:5px; }
+  .go { display:none; margin:10px 0 0; }
+  .go.show { display:inline-block; }
+  .opts { display:grid; gap:7px; margin-top:8px; }
+  .opt { display:flex; align-items:center; gap:10px; text-align:left; padding:7px 12px; border-radius:10px; border:1.5px solid var(--lijn); background:#fff; font:inherit; font-size:1rem; color:var(--ink); cursor:pointer; }
+  .opt:hover, .opt:focus-visible { border-color:#b45309; background:#f8fafc; outline:none; }
+  .opt .k { flex:none; width:24px; height:24px; border-radius:50%; background:#eef2ff; color:#3730a3; font-weight:700; font-size:.8rem; display:grid; place-items:center; }
+  .opt svg { flex:none; width:64px; height:36px; }
+  /* eindscherm */
+  .end .score { font-size:2.4rem; font-weight:800; color:var(--rood); line-height:1.1; }
+  .end .score small { font-size:1rem; color:var(--mute); font-weight:500; }
+  .dots { display:flex; gap:6px; flex-wrap:wrap; margin:12px 0; }
+  .dots span { width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-size:.8rem; font-weight:700; background:#e5e7eb; color:var(--mute); }
+  .dots span.ok { background:#d1fae5; color:#065f46; }
+  .dots span.near { background:#ffedd5; color:#9a3412; }
+  .miss { margin:0 0 14px; padding-left:18px; font-size:.92rem; line-height:1.5; }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; }
+  .hidden { display:none !important; }
+  @media (min-width: 860px) {
+    .wrap { max-width: 980px; }
+    .grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="s-start">
+    <h1>Wortel<span>wijs</span></h1>
+    <p class="sub">Vierkantsvergelijkingen oplossen in vier stappen · 4e jaar</p>
+    <div class="card" style="margin-bottom:12px">Elke vergelijking los je op <b>in stappen</b>, zoals in het stappenplan van de cursus. Wat je moet berekenen, reken je eerst op je kladblad; daarna kies of tik je het antwoord. Na elke stap krijg je uitleg, groeit de uitwerking naast de vergelijking en toont de parabool wat je net deed. Een reeks telt 10 vragen.</div>
+    <div class="levels" id="levels"></div>
+    <div class="card setting"><span>Tijdsklok (stopwatch per reeks)</span><span class="sw"><button id="t-uit">Uit</button><button id="t-aan">Aan</button></span></div>
+  </section>
+
+  <section id="s-play" class="hidden">
+    <div class="top">
+      <span class="name" id="pname"></span>
+      <span class="stats"><span id="tclock" class="tc hidden">0:00</span><span>Vraag <b id="idx">1</b>/10</span><span>Score <b id="score">0</b></span><span>Reeks <b id="streak">0</b></span></span>
+      <button class="btn sec" id="stop">Stop</button>
+    </div>
+    <div class="grid">
+      <div>
+        <div class="stage"><svg id="c" viewBox="-180 -150 360 300" aria-label="Parabool met de wortels op de x-as"></svg></div>
+        <div class="legend" id="legend"><span><i style="background:#e53013"></i><span id="lg-par">parabool<span class="long"> met functievoorschrift</span> f(x) = ax² + bx + c</span></span></span><span><i style="background:#f7931e"></i>wortels<span class="long"> op de x-as</span></span><span><i style="background:#4c8077"></i>c<span class="long"> = snijpunt met de y-as</span></span><span><i class="dash"></i>symmetrieas</span></div>
+      </div>
+      <div class="side">
+        <div class="q" id="q"></div>
+        <div id="out">
+          <div class="ans" id="ans"></div>
+          <div class="fb" id="fb"></div>
+          <button class="btn go" id="next">Verder</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-end" class="hidden end">
+    <h2 id="etitle"></h2>
+    <div class="score"><span id="escore"></span><small> / 100</small></div>
+    <div class="dots" id="edots"></div>
+    <p class="sub" id="enote"></p>
+    <ul class="miss" id="emiss"></ul>
+    <div class="actions"><button class="btn" id="again">Opnieuw</button><button class="btn sec" id="tolevels">Ander level</button></div>
+  </section>
+</div>
+
+<script>
+'use strict';
+// ---------- basis ----------
+const M = '−', SQ = '²', AR = '→', EQS = '⇔', EMPTY = '∅', MD = '·';
+const $ = id => document.getElementById(id);
+const shuffle = arr => arr.slice().sort(() => Math.random() - 0.5);
+const pick = (arr, n) => shuffle(arr).slice(0, n);
+window.addEventListener('error', e => { (window.__errs = window.__errs || []).push(String(e.message)); });
+
+// ---------- rationale getallen {n, d}, d > 0, vereenvoudigd; dec = aantal decimalen voor weergave ----------
+const gcd = (x, y) => { x = Math.abs(x); y = Math.abs(y); while (y) { [x, y] = [y, x % y]; } return x || 1; };
+const R = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; };
+const D = s => { const neg = /^[−-]/.test(s), [ip, fp = ''] = s.replace(/^[−-]/, '').split(','), r = R(parseInt(ip + fp, 10) * (neg ? -1 : 1), Math.pow(10, fp.length)); r.dec = fp.length; return r; };
+const rInt = v => R(Math.round(v * 1e6), 1e6);
+const rAdd = (p, q) => R(p.n * q.d + q.n * p.d, p.d * q.d);
+const rSub = (p, q) => R(p.n * q.d - q.n * p.d, p.d * q.d);
+const rMul = (p, q) => R(p.n * q.n, p.d * q.d);
+const rDiv = (p, q) => q.n === 0 ? null : R(p.n * q.d, p.d * q.n);
+const rNeg = p => { const r = R(-p.n, p.d); if (p.dec) r.dec = p.dec; return r; };
+const rEq = (p, q) => p.n === q.n && p.d === q.d;
+const rNum = p => p.n / p.d;
+const rAbs = p => { const r = R(Math.abs(p.n), p.d); if (p.dec) r.dec = p.dec; return r; };
+const rSqrt = p => { if (p.n < 0) return null; const a = Math.sqrt(p.n), b = Math.sqrt(p.d); return Number.isInteger(a) && Number.isInteger(b) ? R(a, b) : null; };
+const rKey = p => p.n + '/' + p.d;
+const rStr = p => p.dec ? (p.n < 0 ? M : '') + (Math.abs(p.n) / p.d).toFixed(p.dec).replace('.', ',') : (p.n < 0 ? M : '') + Math.abs(p.n) + (p.d === 1 ? '' : '/' + p.d);
+const rHTML = p => (p.d === 1 || p.dec) ? rStr(p) : `<span class="fr"><i>${p.n < 0 ? M : ''}${Math.abs(p.n)}</i><i>${p.d}</i></span>`;
+const paren = p => p.n < 0 ? `(${rStr(p)})` : rStr(p);
+const fr = (n, d) => `<span class="fr"><i>${n}</i><i>${d}</i></span>`;
+const setHTML = roots => roots.length ? `V = {${roots.slice().sort((p, q) => rNum(p) - rNum(q)).map(rHTML).join(', ')}}` : `V = ${EMPTY}`;
+
+// ingetikte waarde "[−]cijfers[,cijfers][/cijfers]" → rationaal of null
+function parseIn(s) {
+  const m = s.match(/^(-?)(\d+)(?:,(\d*))?(?:\/(\d+))?$/);
+  if (!m) return null;
+  const ip = m[2], fp = m[3] || '', den = m[4] ? +m[4] : 1;
+  if (den === 0) return null;
+  return R(parseInt(ip + fp, 10) * (m[1] ? -1 : 1), den * Math.pow(10, fp.length));
+}
+
+// ---------- teksten ----------
+function term(coef, xpow, first) {
+  if (coef.n === 0) return '';
+  const sign = coef.n < 0 ? (first ? M : ` ${M} `) : (first ? '' : ' + ');
+  const a = rAbs(coef), cs = (xpow === 0 || !rEq(a, R(1))) ? rHTML(a) : '';
+  return sign + cs + (xpow === 2 ? 'x' + SQ : xpow === 1 ? 'x' : '');
+}
+const polyHTML = E => term(E.a, 2, true) + term(E.b, 1, !E.a.n) + term(E.c, 0, !E.a.n && !E.b.n);
+const lin = (p, q) => term(p, 1, true) + term(q, 0, !p.n);
+const sqHTML = b => (b.n < 0 ? `(${rStr(b)})` : rStr(b)) + SQ;
+
+// ---------- oplossen ----------
+function solve(E) {
+  const Dv = rSub(rMul(E.b, E.b), rMul(R(4), rMul(E.a, E.c))), an = rNum(E.a), bn = rNum(E.b), sd = Math.sqrt(Math.max(0, rNum(Dv)));
+  const xr = Dv.n < 0 ? [] : (sd < 1e-9 ? [-bn / (2 * an)] : [(-bn - sd) / (2 * an), (-bn + sd) / (2 * an)]);   // numerieke wortels, ook irrationale: voor de beelduitsnede
+  if (Dv.n < 0) return { D: Dv, s: null, roots: [], xr, kind: 'none' };
+  const s = rSqrt(Dv), twoA = rMul(R(2), E.a), nb = rNeg(E.b);
+  if (!s) return { D: Dv, s: null, roots: [], xr, kind: 'irr' };
+  if (s.n === 0) return { D: Dv, s, roots: [rDiv(nb, twoA)], xr, kind: 'one' };
+  return { D: Dv, s, roots: [rDiv(rSub(nb, s), twoA), rDiv(rAdd(nb, s), twoA)], xr, kind: 'two' };
+}
+
+// ---------- tekening ----------
+const svg = $('c'), NS = 'http://www.w3.org/2000/svg';
+let BOX = { x: -180, y: -150, w: 360, h: 300 };
+const MG = { l: 36, r: 18, t: 18, b: 26 };
+let F = null, staticLines = [], avoidLines = [];
+const G = { E: null, sol: null, show: { par: false, c: false, dots: false, labels: false } };   // wat er al getekend is
+function setBox() { const phone = innerWidth < 860; BOX = phone ? { x: -200, y: -110, w: 400, h: 220 } : { x: -180, y: -150, w: 360, h: 300 }; svg.setAttribute('viewBox', `${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}`); }
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
+function txt(x, y, s, attrs, parent) { const t = el('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': 11, fill: '#6b7280', ...attrs }, parent); t.textContent = s; return t; }
+function collides(r, boxes, m = 2) { return boxes.some(b => Math.min(r.right, b.right) + m > Math.max(r.left, b.left) && Math.min(r.bottom, b.bottom) + m > Math.max(r.top, b.top)); }
+function toScreenSegs() { const m = svg.getScreenCTM(); return staticLines.concat(avoidLines).map(([x1, y1, x2, y2]) => { const a = new DOMPoint(x1, y1).matrixTransform(m), b = new DOMPoint(x2, y2).matrixTransform(m); return [a.x, a.y, b.x, b.y]; }); }
+function segHitsRect([x1, y1, x2, y2], r, pad = 1.5) { const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 3)); for (let i = 0; i <= n; i++) { const x = x1 + (x2 - x1) * i / n, y = y1 + (y2 - y1) * i / n; if (x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad) return true; } return false; }
+function placeText(cands, s, attrs, parent) {
+  const t = txt(cands[0][0], cands[0][1], s, attrs, parent);
+  const segs = toScreenSegs(), crosses = r => segs.some(g => segHitsRect(g, r));
+  const boxes = [...svg.querySelectorAll('text')].filter(o => o !== t).map(o => o.getBoundingClientRect());
+  const sb = svg.getBoundingClientRect();
+  let fallback = null;
+  for (const [x, y, an] of cands) {
+    t.setAttribute('x', x); t.setAttribute('y', y); t.setAttribute('text-anchor', an || 'middle');
+    const r = t.getBoundingClientRect();
+    if (r.left < sb.left || r.right > sb.right || r.top < sb.top || r.bottom > sb.bottom) continue;
+    if (!collides(r, boxes)) { if (!crosses(r)) return t; if (!fallback) fallback = [x, y, an]; }
+  }
+  if (fallback) { t.setAttribute('x', fallback[0]); t.setAttribute('y', fallback[1]); t.setAttribute('text-anchor', fallback[2] || 'middle'); }
+  return t;
+}
+function computeFrame(E, sol) {
+  const an = rNum(E.a), bn = rNum(E.b), cn = rNum(E.c), xv = -bn / (2 * an), yv = an * xv * xv + bn * xv + cn, f = x => an * x * x + bn * x + cn;
+  const xs = sol.xr.concat([xv]);
+  let xmin = Math.floor(Math.min(...xs) - 1.2), xmax = Math.ceil(Math.max(...xs) + 1.2);
+  while (xmax - xmin < 4) { xmin--; xmax++; }
+  xmin = Math.min(xmin, -1); xmax = Math.max(xmax, 1);   // de y-as (x = 0) moet steeds in beeld blijven, net als de x-as
+  const up = an > 0, ends = Math.max(f(xmin), f(xmax), 0), depth = Math.abs(yv);
+  let ymin, ymax;
+  if (up) { ymin = Math.floor(Math.min(0, yv) - Math.max(1, 0.12 * depth)); ymax = Math.min(Math.max(1, Math.round(0.45 * ends), Math.ceil(yv + Math.max(1, 0.3 * depth))), Math.max(3, 6 * depth + 2)); }   // ook als de top boven de x-as ligt, moet die binnen beeld blijven; een vlakke parabool toont geen hoge armen
+  else { ymax = Math.ceil(Math.max(0, yv) + Math.max(1, 0.12 * depth)); ymin = Math.max(Math.min(-1, -Math.max(1, Math.round(0.45 * ends)), Math.floor(yv - Math.max(1, 0.3 * depth))), -(Math.max(3, 6 * depth + 2))); }
+  F = { xmin, xmax, ymin, ymax, xv, yv, sx: (BOX.w - MG.l - MG.r) / (xmax - xmin), sy: (BOX.h - MG.t - MG.b) / (ymax - ymin) };
+}
+const X = x => BOX.x + MG.l + (x - F.xmin) * F.sx;
+const Y = y => BOX.y + BOX.h - MG.b - (y - F.ymin) * F.sy;
+const tickStep = scale => [1, 2, 5, 10, 20, 50].find(s => s * scale >= 24) || 100;
+function drawAll(anim) {
+  svg.replaceChildren(); staticLines = []; avoidLines = [];
+  const E = G.E; if (!E) return;
+  const sol = G.sol, sh = G.show; computeFrame(E, sol);
+  const an = rNum(E.a), bn = rNum(E.b), cn = rNum(E.c), f = x => an * x * x + bn * x + cn;
+  const x0 = X(0), y0 = Y(0), px0 = BOX.x + MG.l - 6, px1 = BOX.x + BOX.w - MG.r + 6, py0 = BOX.y + MG.t - 6, py1 = BOX.y + BOX.h - MG.b + 6;
+  el('rect', { x: px0, y: py0, width: px1 - px0, height: py1 - py0 }, el('clipPath', { id: 'plotclip' }, el('defs', {})));
+  const A = { stroke: '#374151', 'stroke-width': 1.5 };
+  el('line', { x1: px0, y1: y0, x2: px1, y2: y0, ...A }); staticLines.push([px0, y0, px1, y0]);
+  el('path', { d: `M${px1},${y0} l-9,-4.5 v9 z`, fill: '#374151' });
+  const hasY = F.xmin <= 0 && 0 <= F.xmax, showO = hasY && !sol.roots.some(r => Math.abs(rNum(r)) < 1e-9);
+  if (hasY) { el('line', { x1: x0, y1: py0, x2: x0, y2: py1, ...A }); staticLines.push([x0, py0, x0, py1]); el('path', { d: `M${x0},${py0} l-4.5,9 h9 z`, fill: '#374151' }); }
+  const tx = tickStep(F.sx), ty = tickStep(F.sy), up0 = an > 0;
+  for (let v = Math.ceil(F.xmin / tx) * tx; v <= F.xmax + 1e-9; v += tx) if (!hasY || Math.abs(v) > 1e-9) el('line', { x1: X(v), y1: y0 - 3.5, x2: X(v), y2: y0 + 3.5, stroke: '#374151', 'stroke-width': 1 });
+  if (hasY) for (let v = Math.ceil(F.ymin / ty) * ty; v <= F.ymax + 1e-9; v += ty) if (Math.abs(v) > 1e-9) el('line', { x1: x0 - 3.5, y1: Y(v), x2: x0 + 3.5, y2: Y(v), stroke: '#374151', 'stroke-width': 1 });
+  // parabool en symmetrieas: eerst de lijnen, dan de labels
+  if (sh.par) {
+    const N = 96, pts = [];
+    for (let i = 0; i <= N; i++) { const x = F.xmin + (F.xmax - F.xmin) * i / N; pts.push([X(x), Y(f(x))]); }
+    const path = el('path', { d: 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' L'), fill: 'none', stroke: '#e53013', 'stroke-width': 2.6, 'stroke-linejoin': 'round', 'clip-path': 'url(#plotclip)' });
+    for (let i = 0; i < N; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; if (mx > px0 && mx < px1 && my > py0 && my < py1) avoidLines.push([pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]]); }
+    const xs = X(F.xv), yt = Y(F.yv), sy1 = up0 ? py0 + 24 : yt, sy2 = up0 ? yt : py1 - 24;
+    el('line', { x1: xs, y1: sy1, x2: xs, y2: sy2, stroke: '#6b7280', 'stroke-width': 1.3, 'stroke-dasharray': '5 4' }); avoidLines.push([xs, sy1, xs, sy2]);
+    if (anim) {
+      const L = path.getTotalLength(); path.style.strokeDasharray = L; path.style.strokeDashoffset = L; const t0 = performance.now();
+      (function frame(now) { const p = Math.min(1, (now - t0) / 700), e = 1 - Math.pow(1 - p, 2); path.style.strokeDashoffset = L * (1 - e); if (p < 1) requestAnimationFrame(frame); })(t0);
+    }
+  }
+  // labels: asletters en O eerst, dan de tekens op de assen
+  const grey = { fill: '#374151', 'font-size': 12 };
+  placeText([[px1 - 1, y0 - 13, 'end'], [px1 - 10, y0 - 13, 'end'], [px1 - 1, y0 + 13, 'end']], 'x', { ...grey, 'font-style': 'italic' });
+  if (hasY) {
+    placeText([[x0 + 9, py0 + 9, 'start'], [x0 - 9, py0 + 9, 'end']], 'y', { ...grey, 'font-style': 'italic' });
+    if (showO) placeText([[x0 - 7, y0 - 9, 'end'], [x0 + 7, y0 - 9, 'start'], [x0 - 7, y0 + 12, 'end'], [x0 + 7, y0 + 12, 'start'], [x0 - 16, y0 - 9, 'end'], [x0 + 16, y0 - 9, 'start'], [x0 - 16, y0 + 12, 'end'], [x0 + 16, y0 + 12, 'start']], 'O', grey);
+  }
+  const tickAttr = { fill: '#6b7280', 'font-size': 10 };
+  for (let v = Math.ceil(F.xmin / tx) * tx; v <= F.xmax + 1e-9; v += tx) {
+    const r = Math.round(v * 100) / 100; if (hasY && Math.abs(r) < 1e-9) continue;
+    placeText([[X(r), y0 + 12, 'middle'], [X(r), y0 - 12, 'middle'], [X(r) - 6, y0 + 12, 'end'], [X(r) + 6, y0 + 12, 'start'], [X(r) - 6, y0 - 12, 'end'], [X(r) + 6, y0 - 12, 'start'], [X(r), y0 + 24, 'middle'], [X(r), y0 - 24, 'middle']], rStr(rInt(r)), tickAttr);
+  }
+  if (hasY) for (let v = Math.ceil(F.ymin / ty) * ty; v <= F.ymax + 1e-9; v += ty) {
+    const r = Math.round(v * 100) / 100; if (Math.abs(r) < 1e-9) continue;
+    if (Y(r) < BOX.y + MG.t + 6 || Y(r) > BOX.y + BOX.h - MG.b - 6) continue;   // een label op de beeldrand botst met de armen en het label 'y'
+    placeText([-6, 6].map(dx => [x0 + dx, Y(r), dx < 0 ? 'end' : 'start']).concat([-6, 6].map(dx => [x0 + dx, Y(r) - 11, dx < 0 ? 'end' : 'start']), [-6, 6].map(dx => [x0 + dx, Y(r) + 11, dx < 0 ? 'end' : 'start']), [-6, 6].map(dx => [x0 + dx, Y(r) - 22, dx < 0 ? 'end' : 'start']), [-6, 6].map(dx => [x0 + dx, Y(r) + 22, dx < 0 ? 'end' : 'start'])), rStr(rInt(r)), tickAttr);
+  }
+  // het snijpunt met de y-as (y = c), de wortels en hun labels
+  if (sh.c && hasY && cn >= F.ymin && cn <= F.ymax) el('circle', { cx: x0, cy: Y(cn), r: 5.5, fill: '#4c8077', stroke: '#fff', 'stroke-width': 1.5 });
+  if (sh.par && sh.dots) for (const r of sol.roots) el('circle', { cx: X(rNum(r)), cy: y0, r: 5.5, fill: '#f7931e', stroke: '#fff', 'stroke-width': 1.5 });
+  if (sh.par && sh.labels && sol.roots.length) {
+    const near = up0 ? 13 : -13, far = -near, one = sol.roots.length === 1, names = one ? ['x₁ = x₂'] : ['x₁', 'x₂'];
+    sol.roots.forEach((r, i) => {
+      const px = X(rNum(r));
+      const L = [px - 8, y0 + near, 'end'], Rt = [px + 8, y0 + near, 'start'], Mid = [px, y0 + near, 'middle'], Lf = [px - 8, y0 + far, 'end'], Rf = [px + 8, y0 + far, 'start'], Midf = [px, y0 + far, 'middle'];
+      const c2 = dy => [[px - 8, y0 + dy, 'end'], [px + 8, y0 + dy, 'start'], [px, y0 + dy, 'middle']];
+      placeText(one ? [Mid, L, Rt].concat(c2(2 * near), c2(4 * near), [Midf, Lf, Rf], c2(2 * far)) : [L, Rt, Mid, Lf, Rf, Midf].concat(c2(2 * near), c2(4 * near), c2(2 * far)), names[i], { fill: '#b45309', 'font-size': 12, 'font-weight': 700 });   // rij 3n deelt de x-aslabels (op y0 + 27..41)
+    });
+    if (!one) {
+      const xt = X(F.xv), yt = Y(F.yv), n = near, f2 = far;
+      const shallow = Math.abs(F.yv) * F.sy < 20;
+      const cands = []; for (const row of (shallow ? [2 * n, n, 3 * n] : [n, 2 * n, 3 * n])) cands.push([xt, yt + row, 'middle'], [xt - 8, yt + row, 'end'], [xt + 8, yt + row, 'start']);
+      cands.push([xt - 8, yt + f2, 'end'], [xt + 8, yt + f2, 'start']);
+      placeText(cands, 'top', { fill: '#374151', 'font-size': 11, 'font-style': 'italic' });
+    }
+  }
+}
+// onthulling: wat de leerling net bepaalde komt in de tekening (parabool met animatie)
+function reveal(patch) { const before = G.show.par; Object.assign(G.show, patch); drawAll(!before && G.show.par); }
+
+// ---------- spel ----------
+const store = {
+  get(k) { try { return localStorage.getItem('wortelwijs-' + k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem('wortelwijs-' + k, v); } catch (e) {} },
+};
+const NQ = 10;
+const S = { timer: store.get('timer') === '1', level: null, round: [], idx: 0, score: 0, streak: 0, results: [], firstPts: 0, answered: false };
+const clock = { id: null, t0: 0 };
+const typing = { active: false, vals: [], cur: 0, step: null };
+const nextBtn = $('next'), qEl = $('q'), fbEl = $('fb'), ansEl = $('ans');
+const padKeys = [['7', '7'], ['8', '8'], ['9', '9'], ['-', M], ['⌫', '<svg viewBox="0 0 20 14" aria-hidden="true"><path d="M6 1h13v12H6L0 7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 4.5l6 5M15 4.5l-6 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'],
+  ['4', '4'], ['5', '5'], ['6', '6'], ['/', '/'], [',', ','],
+  ['1', '1'], ['2', '2'], ['3', '3'], ['0', '0'], ['OK', 'OK']];
+function show(id) { for (const s of ['s-start', 's-play', 's-end']) $(s).classList.toggle('hidden', s !== id); window.scrollTo(0, 0); }
+const fmtT = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function startClock() {
+  stopClock(); if (!S.timer) return;
+  $('tclock').classList.remove('hidden'); clock.t0 = Date.now();
+  clock.id = setInterval(() => { $('tclock').textContent = fmtT(Date.now() - clock.t0); }, 500);
+}
+function stopClock() { if (clock.id) clearInterval(clock.id); clock.id = null; $('tclock').classList.add('hidden'); }
+function stats() { $('idx').textContent = S.idx + 1; $('score').textContent = S.score; $('streak').textContent = S.streak; }
+function renderStart() {
+  $('levels').innerHTML = LEVELS.map(lv => {
+    const best = +(store.get('best-' + lv.n) || 0);
+    return lv.locked
+      ? `<div class="lvl locked"><span class="n">${lv.n}</span><span><b>${lv.name}</b><small>${lv.desc}</small><small>Volgt in een volgende versie</small></span></div>`
+      : `<button class="lvl" onclick="startLevel(${lv.n})"><span class="n">${lv.n}</span><span><b>${lv.name}</b><small>${lv.desc}</small>${best ? `<span class="best">Beste score: ${best}/100</span>` : ''}</span></button>`;
+  }).join('');
+  $('t-uit').classList.toggle('on', !S.timer); $('t-aan').classList.toggle('on', S.timer);
+}
+function startLevel(n) {
+  const lv = LEVELS[n - 1];
+  Object.assign(S, { level: n, round: lv.gen(), idx: 0, score: 0, streak: 0, results: [], firstPts: 0 });
+  $('pname').textContent = `Level ${n} · ${lv.name}`;
+  $('lg-par').innerHTML = `parabool<span class="long"> met functievoorschrift</span> f(x) = ax${SQ} + bx + c</span>`;
+  show('s-play'); setBox(); startClock(); nextQ();
+}
+function nextQ() {
+  const q = S.round[S.idx]; q.si = 0; q.work = q.pre ? q.pre.slice() : []; S.answered = false; S.firstPts = 0; typing.active = false;
+  stats(); G.E = q.E; G.sol = q.sol; G.show = { par: false, c: !!q.showC, dots: false, labels: false }; drawAll(false); renderStep();
+}
+function workHTML(q) { return q.work.length ? `<div class="work"><span class="cap">Uitwerking</span>${q.work.map(l => `<div>${l}</div>`).join('')}</div>` : ''; }
+function renderStep() {
+  const q = S.round[S.idx], st = q.steps[q.si];
+  qEl.innerHTML = `<div class="eq">${q.given}</div><div class="st"><b>Stap ${q.si + 1} van ${q.steps.length}</b> · ${st.n}: ${st.title}</div>${st.sub ? `<span class="h">${st.sub}</span>` : ''}${workHTML(q)}`;
+  fbEl.className = 'fb hidden'; nextBtn.classList.remove('show');
+  renderAnswer(st);
+}
+function renderAnswer(st) {
+  ansEl.innerHTML = '';
+  if (st.gate && !st.opened) {   // eerst zelf rekenen op het kladblad, de keuzemogelijkheden komen pas daarna
+    ansEl.innerHTML = `<div class="gate"><div class="gt">Eerst zelf rekenen</div><div class="gp">${st.gate}</div><button type="button" class="btn sec" id="gate">Klaar — toon de keuzemogelijkheden</button></div>`;
+    return;
+  }
+  if (st.mode !== 'typen') {
+    ansEl.innerHTML = `<div class="opts">${st.options().map((c, i) => `<button type="button" class="opt" data-i="${i}"><span class="k">${'ABCDEF'[i]}</span>${c.fig ? miniFig(c.fig) : ''}<span>${c.h}</span></button>`).join('')}</div>`;
+    return;
+  }
+  typing.active = true; typing.vals = st.fields.map(() => ''); typing.cur = 0; typing.step = st;
+  ansEl.innerHTML = `<div class="fields">${st.fields.map((f, i) => `<span class="fld${i === 0 ? ' on' : ''}" data-f="${i}">${f} = <b data-v="${i}"></b></span>`).join('')}</div><div class="pad">${padKeys.map(([k, lab]) => `<button type="button" data-k="${k}" class="${k === 'OK' ? 'ok' : (/\d/.test(k) ? '' : 'fn')}">${lab}</button>`).join('')}</div><div class="tip" id="tip"></div>`;
+  updateFields();
+}
+const miniFig = k => {
+  const d = { two: 'M6,4 Q32,60 58,4', one: 'M6,4 Q32,44 58,4', none: 'M6,1 Q32,36 58,1' }[k];
+  const dots = { two: '<circle cx="18.3" cy="24" r="2.6" fill="#f7931e"/><circle cx="45.7" cy="24" r="2.6" fill="#f7931e"/>', one: '<circle cx="32" cy="24" r="2.6" fill="#f7931e"/>', none: '' }[k];
+  return `<svg viewBox="0 0 64 36" aria-hidden="true"><line x1="2" y1="24" x2="62" y2="24" stroke="#374151" stroke-width="1.5"/><path d="${d}" fill="none" stroke="#e53013" stroke-width="2.2" stroke-linecap="round"/>${dots}</svg>`;
+};
+const fmtIn = s => { if (!s) return '<span class="ph">?</span>'; const [n, d] = s.split('/'), num = n.replace('-', M); return d === undefined ? num : (d ? `<span class="fr"><i>${num}</i><i>${d}</i></span>` : `${num}/`); };
+function updateFields() { ansEl.querySelectorAll('.fld').forEach(f => { const i = +f.dataset.f; f.classList.toggle('on', i === typing.cur); f.querySelector('b').innerHTML = fmtIn(typing.vals[i]); }); }
+function tip(t) { const e = $('tip'); if (e) e.textContent = t; }
+function pressKey(k) {
+  if (!typing.active) return;
+  let s = typing.vals[typing.cur];
+  if (/^\d$/.test(k)) { const part = s.includes('/') ? s.split('/')[1] : s.split('/')[0].replace(/[-,]/g, ''); if (part.length < 6) s += k; }
+  else if (k === '-') s = s.startsWith('-') ? s.slice(1) : '-' + s;
+  else if (k === '/') { if (!s.includes('/') && /\d/.test(s)) s += '/'; }
+  else if (k === ',') { if (!s.includes(',') && !s.includes('/')) s = /\d/.test(s) ? s + ',' : s + '0,'; }
+  else if (k === '⌫') s = s.slice(0, -1);
+  else if (k === 'OK') { typing.vals[typing.cur] = s; return submitField(); }
+  typing.vals[typing.cur] = s; updateFields(); tip('');
+}
+function submitField() {
+  const st = typing.step, i = typing.cur, s = typing.vals[i];
+  if (!/\d/.test(s)) return tip('Tik eerst een getal in.');
+  if (parseIn(s) === null) return tip('Zo lukt dat niet: tik een teller en een noemer (bv. 1/3) of een kommagetal (bv. 0,5).');
+  if (i < typing.vals.length - 1) { typing.cur++; updateFields(); return; }
+  typing.active = false;
+  resolveStep(st.check(typing.vals.map(parseIn)), st, S.round[S.idx]);
+}
+function resolveStep(res, st, q) {
+  const last = q.si === q.steps.length - 1;
+  S.firstPts += res.pts; S.score += res.pts; q.work.push(...res.lines);
+  typing.active = false; ansEl.innerHTML = '';
+  if (res.reveal) res.reveal(); else if (st.reveal) st.reveal();
+  qEl.innerHTML = `<div class="eq">${q.given}</div><div class="st"><b>Stap ${q.si + 1} van ${q.steps.length}</b> · ${st.n}: ${st.title}</div>${workHTML(q)}`;
+  const cls = res.ok ? 'ok' : (res.pts > 0 ? 'near' : 'bad');
+  fbEl.className = 'fb ' + cls;
+  fbEl.innerHTML = `<b>${res.head}</b><div class="why">${res.why}</div>` + (last && q.work.length ? `<div class="why" style="margin-top:8px;color:var(--mute)">De volledige uitwerking staat bij de vergelijking.</div>` : '');
+  nextBtn.textContent = last ? (S.idx === S.round.length - 1 ? 'Resultaat' : 'Volgende') : 'Verder';
+  nextBtn.classList.add('show'); S.answered = true;
+  if (last) { S.streak = S.firstPts === 10 ? S.streak + 1 : 0; S.results.push({ pts: S.firstPts, max: 10, q }); }
+  stats();
+}
+nextBtn.addEventListener('click', () => {
+  const q = S.round[S.idx];
+  if (q.si < q.steps.length - 1) { q.si++; S.answered = false; renderStep(); }
+  else if (S.idx < S.round.length - 1) { S.idx++; nextQ(); }
+  else showEnd();
+});
+ansEl.addEventListener('click', e => {
+  if (e.target.closest('#gate')) { const st = S.round[S.idx].steps[S.round[S.idx].si]; st.opened = true; renderAnswer(st); return; }
+  const b = e.target.closest('button.opt');
+  if (b) { const st = S.round[S.idx].steps[S.round[S.idx].si]; resolveStep(st.choose(+b.dataset.i), st, S.round[S.idx]); return; }
+  const k = e.target.closest('button[data-k]'); if (k) { k.blur(); return pressKey(k.dataset.k); }
+  const f = e.target.closest('.fld'); if (f && typing.active) { typing.cur = +f.dataset.f; updateFields(); }
+});
+document.addEventListener('keydown', e => {
+  if ($('s-play').classList.contains('hidden')) return;
+  if (typing.active) {
+    const k = e.key;
+    if (/^\d$/.test(k)) { pressKey(k); e.preventDefault(); }
+    else if (k === '-' || k === M) { pressKey('-'); e.preventDefault(); }
+    else if (k === '/') { pressKey('/'); e.preventDefault(); }
+    else if (k === ',' || k === '.') { pressKey(','); e.preventDefault(); }
+    else if (k === 'Backspace') { pressKey('⌫'); e.preventDefault(); }
+    else if (k === 'Enter') { pressKey('OK'); e.preventDefault(); }
+    return;
+  }
+  if ((e.key === 'Enter' || e.key === ' ') && nextBtn.classList.contains('show') && !(document.activeElement && document.activeElement.tagName === 'BUTTON')) { e.preventDefault(); nextBtn.click(); }
+});
+function showEnd() {
+  stopClock();
+  const lv = LEVELS[S.level - 1], sc = S.score, best = +(store.get('best-' + S.level) || 0), secs = S.timer ? Math.round((Date.now() - clock.t0) / 1000) : null;
+  if (sc > best) store.set('best-' + S.level, sc);
+  $('etitle').textContent = `Level ${S.level} · ${lv.name}`;
+  $('escore').textContent = sc;
+  $('edots').innerHTML = S.results.map(r => `<span class="${r.pts >= 8 ? 'ok' : r.pts >= 4 ? 'near' : ''}">${r.pts}</span>`).join('');
+  let note = sc >= 90 ? 'Scherp! Je zet elke vergelijking vlot in de standaardvorm en leest a, b en c foutloos af.' : sc >= 70 ? 'Goed bezig. Kijk bij elke fout naar de uitleg en speel de reeks nog eens.' : sc >= 50 ? 'Al een goed begin. Lees de uitleg bij elke stap na en probeer opnieuw.' : 'Dit vraagt nog wat oefening. Reken elke stap eerst op je kladblad en vergelijk met de uitwerking.';
+  if (best && sc > best) note += ' Nieuw record!';
+  if (secs !== null) {
+    note += ` Tijd: ${fmtT(secs * 1000)}.`;
+    const bt = +(store.get('besttime-' + S.level) || 0);
+    if (sc === 100 && (!bt || secs < bt)) { store.set('besttime-' + S.level, secs); note += ' Beste tijd!'; }
+    else if (bt) note += ` Beste tijd bij 100/100: ${fmtT(bt * 1000)}.`;
+  }
+  $('enote').textContent = note;
+  const missed = S.results.filter(r => r.pts < r.max);
+  $('emiss').innerHTML = missed.length ? '<li style="list-style:none;margin-left:-18px"><b>Nog oefenen:</b></li>' + missed.map(r => `<li>${r.q.answer()}</li>`).join('') : '<li style="list-style:none;margin-left:-18px"><b>Alle vragen goed, knap!</b></li>';
+  show('s-end');
+}
+$('stop').addEventListener('click', () => { stopClock(); show('s-start'); renderStart(); });
+$('again').addEventListener('click', () => startLevel(S.level));
+$('tolevels').addEventListener('click', () => { show('s-start'); renderStart(); });
+$('t-uit').addEventListener('click', () => { S.timer = false; store.set('timer', '0'); renderStart(); });
+$('t-aan').addEventListener('click', () => { S.timer = true; store.set('timer', '1'); renderStart(); });
+window.addEventListener('resize', () => { if (!$('s-play').classList.contains('hidden')) { setBox(); drawAll(false); } });
+
+// ---------- stappen ----------
+function abcMis(E) {
+  const { a, b, c } = E, zero = R(0), out = [];
+  if (!rEq(c, zero)) out.push({ v: [a, b, rNeg(c)], why: `Het teken hoort bij het getal: c = ${rStr(c)}, niet ${rStr(rNeg(c))}.` });
+  if (!rEq(b, zero)) out.push({ v: [a, rNeg(b), c], why: `Het teken hoort bij het getal: b = ${rStr(b)}, niet ${rStr(rNeg(b))}.` });
+  if (!rEq(b, c) && b.n && c.n) out.push({ v: [a, c, b], why: `b en c verwisseld: b = ${rStr(b)} staat vóór x, c = ${rStr(c)} is de constante term.` });
+  if (!rEq(a, c)) out.push({ v: [c, b, a], why: `Lees van links naar rechts in ax${SQ} + bx + c: a = ${rStr(a)} staat vóór x${SQ}, c = ${rStr(c)} is de constante term.` });
+  if (!b.n) out.push({ v: [a, R(1), c], why: `De x-term ontbreekt in ${polyHTML(E)} = 0, dus b = 0, niet 1.` });
+  return out;
+}
+const abcWhy = E => `a is het getal vóór x${SQ}, b het getal vóór x en c de constante term, telkens mét teken.`;
+function abcExplain(E, vals) {
+  const names = ['a', 'b', 'c'], exp = [E.a, E.b, E.c], wrong = [0, 1, 2].filter(i => !rEq(vals[i], exp[i]));
+  const mis = abcMis(E).find(m => m.v.every((v, i) => rEq(v, vals[i])));
+  if (mis) return mis.why + ' ' + abcWhy(E);
+  const zeroMsg = wrong.filter(i => exp[i].n === 0).map(i => `De ${i === 1 ? 'x-term' : 'constante term'} ontbreekt in ${polyHTML(E)} = 0, dus ${names[i]} = 0, niet ${rStr(vals[i])}.`);
+  const other = wrong.filter(i => exp[i].n !== 0).map(i => `${names[i]} = ${rStr(exp[i])}, niet ${rStr(vals[i])}.`);
+  return zeroMsg.concat(other).join(' ') + ' ' + abcWhy(E);
+}
+// opties: juiste waarde + drie afleiders, geschud
+function pickOpts(correct, mis, keyFn, n = 3) {
+  const seen = new Set([keyFn(correct)]), out = [];
+  for (const m of shuffle(mis)) { const k = keyFn(m.v); if (!seen.has(k)) { seen.add(k); out.push(m); } if (out.length === n) break; }
+  return shuffle([{ v: correct, why: null }].concat(out));
+}
+const pairKey = v => v.map(rKey).slice().sort().join(',');
+
+function stepABC(E, pts, cNote, revealPar = true) {
+  const exp = [E.a, E.b, E.c], line = `a = ${rStr(E.a)}, b = ${rStr(E.b)}, c = ${rStr(E.c)}`;
+  const opts = pickOpts(exp, abcMis(E), v => v.map(rKey).join(','));
+  const fmt = v => v.map((r, i) => `${'abc'[i]} = ${rHTML(r)}`).join(', ');
+  const why = () => `${!E.b.n ? 'Er is geen x-term, dus b = 0. ' : ''}${!E.c.n ? 'Er is geen constante term, dus c = 0. ' : ''}${cNote ? cNote(E) : abcWhy(E)}`;
+  return {
+    n: 'Coëfficiënten', title: 'Lees a, b en c af.', sub: 'Tik de drie getallen in met hun teken.',
+    mode: 'typen', fields: ['a', 'b', 'c'], pts, exp,
+    options: () => opts.map(o => ({ h: fmt(o.v) })),
+    check(vals) {
+      const ok = vals.every((v, i) => rEq(v, exp[i]));
+      return { ok, pts: ok ? pts : 0, head: ok ? `Juist: ${line}.` : `Fout: jij gaf ${fmt(vals)}.`, why: ok ? why() : abcExplain(E, vals), lines: [line], reveal: () => reveal(revealPar ? { par: true, c: true } : { c: true }) };
+    },
+    choose(i) {
+      const o = opts[i], ok = o.why === null;
+      return { ok, pts: ok ? pts : 0, head: ok ? `Juist: ${line}.` : `Fout: jij koos ${fmt(o.v)}.`, why: ok ? why() : o.why + ' ' + abcWhy(E), lines: [line], reveal: () => reveal(revealPar ? { par: true, c: true } : { c: true }) };
+    },
+  };
+}
+function stepStandard(it, pts = 5, revealPar = true) {
+  const opts = shuffle([{ h: `${it.std} = 0`, why: null }].concat(it.wrong.map(w => ({ h: w.h, why: w.why }))));
+  const kind = it.type === 'D' ? ' Maak daarbij noemervrij.' : it.type === 'C' ? ' Werk daarbij de haakjes uit.' : '';
+  return {
+    n: 'Standaardvorm', title: `Zet de vergelijking in de vorm ax${SQ} + bx + c = 0.`, sub: 'Reken eerst op je kladblad, kies daarna pas.',
+    mode: 'choice', pts, gate: `Zet ${it.given} in de vorm ax${SQ} + bx + c = 0.${kind}`,
+    options: () => opts.map(o => ({ h: o.h })),
+    choose(i) {
+      const o = opts[i], ok = o.why === null;
+      return { ok, pts: ok ? pts : 0, head: ok ? `Juist: ${it.lines.join(' ')}.` : `Fout: jij koos ${o.h}. Juist is ${it.std} = 0.`, why: ok ? it.insight : `${o.why} ${it.insight}`, lines: it.lines, reveal: () => { if (revealPar) reveal({ par: true }); $('lg-par').innerHTML = `parabool<span class="long"> met functievoorschrift</span> f(x) = ${it.std}</span>`; } };
+    },
+  };
+}
+
+// ---------- level 1: standaardvorm ----------
+// per item: gegeven vergelijking, de standaardvorm (a, b, c), de uitwerkingsregels, drie foute vormen met uitleg, het inzicht
+const I = {
+  A: { insight: 'Alle termen naar het linkerlid. Een term die van lid verandert, wisselt van teken.' },
+  B: { insight: 'Breng de termen van het rechterlid naar links (met tegengesteld teken) en voeg gelijksoortige termen samen.' },
+  C: { insight: 'Werk eerst de haakjes uit, breng dan alle termen naar links en voeg samen.' },
+  D: { insight: 'Maak noemervrij: vermenigvuldig elk lid met de kleinste gemene deler van de noemers. Dan verdwijnen de breuken.' },
+  E: { insight: 'Breng de termen naar links. Een ontbrekende term heeft coëfficiënt 0: dat lees je af bij a, b en c.' },
+};
+const item = (type, given, a, b, c, lines, wrong) => ({ type, given, a, b, c, lines, wrong, insight: I[type].insight });
+const L1 = [
+  // A: alles naar links
+  item('A', '3x² − 6x = 2', R(3), R(-6), R(-2), ['3x² − 6x = 2 ⇔ 3x² − 6x − 2 = 0'], [
+    { h: '3x² − 6x + 2 = 0', why: 'De 2 staat in het rechterlid. Naar links brengen verandert zijn teken: −2, niet +2.' },
+    { h: '3x² + 6x − 2 = 0', why: 'Alleen de term die van lid verandert, wisselt van teken. −6x blijft −6x.' },
+    { h: '3x² − 6x = 2', why: 'Dit is de gegeven vergelijking. Breng de 2 naar links, zodat het rechterlid 0 wordt.' }]),
+  item('A', '2x² = 5x − 3', R(2), R(-5), R(3), ['2x² = 5x − 3 ⇔ 2x² − 5x + 3 = 0'], [
+    { h: '2x² + 5x − 3 = 0', why: '5x en −3 staan rechts. Naar links worden dat −5x en +3.' },
+    { h: '2x² − 5x − 3 = 0', why: '−3 wordt +3 als je het naar links brengt.' },
+    { h: '2x² − 5x = −3', why: 'Bijna: ook −3 moet nog naar links, zodat het rechterlid 0 wordt.' }]),
+  item('A', 'x² + 2x = 15', R(1), R(2), R(-15), ['x² + 2x = 15 ⇔ x² + 2x − 15 = 0'], [
+    { h: 'x² + 2x + 15 = 0', why: '15 staat rechts. Naar links brengen verandert zijn teken: −15, niet +15.' },
+    { h: 'x² − 2x − 15 = 0', why: 'Alleen de term die van lid verandert, wisselt van teken. +2x blijft +2x.' },
+    { h: 'x² + 2x = 15', why: 'Dit is de gegeven vergelijking. Breng 15 naar links, zodat het rechterlid 0 wordt.' }]),
+  item('A', '3x² − 4,2x = −3,6', R(3), D('−4,2'), D('3,6'), ['3x² − 4,2x = −3,6 ⇔ 3x² − 4,2x + 3,6 = 0'], [
+    { h: '3x² − 4,2x − 3,6 = 0', why: '−3,6 staat rechts. Naar links brengen verandert zijn teken: +3,6, niet −3,6.' },
+    { h: '3x² + 4,2x + 3,6 = 0', why: 'Alleen de term die van lid verandert, wisselt van teken. −4,2x blijft −4,2x.' },
+    { h: '3x² − 4,2x = −3,6', why: 'Dit is de gegeven vergelijking. Breng −3,6 naar links, zodat het rechterlid 0 wordt.' }]),
+  item('A', '4x² − 3x = 7', R(4), R(-3), R(-7), ['4x² − 3x = 7 ⇔ 4x² − 3x − 7 = 0'], [
+    { h: '4x² − 3x + 7 = 0', why: '7 staat rechts. Naar links brengen verandert zijn teken: −7, niet +7.' },
+    { h: '4x² + 3x − 7 = 0', why: 'Alleen de term die van lid verandert, wisselt van teken. −3x blijft −3x.' },
+    { h: '4x² − 3x = 7', why: 'Dit is de gegeven vergelijking. Breng 7 naar links, zodat het rechterlid 0 wordt.' }]),
+  // B: termen aan beide kanten
+  item('B', '3x² + 2x = x² − 4x + 1', R(2), R(6), R(-1), ['3x² + 2x = x² − 4x + 1 ⇔ 3x² + 2x − x² + 4x − 1 = 0', '⇔ 2x² + 6x − 1 = 0'], [
+    { h: '4x² − 2x + 1 = 0', why: 'De termen van het rechterlid wisselen van teken als je ze naar links brengt: −x², +4x en −1.' },
+    { h: '2x² + 6x + 1 = 0', why: '1 wordt −1 als je het naar links brengt: −1, niet +1.' },
+    { h: '2x² − 2x − 1 = 0', why: '−4x wordt +4x: 2x + 4x = 6x, niet 2x − 4x = −2x.' }]),
+  item('B', '4x² − x = 2x² + 3x + 1', R(2), R(-4), R(-1), ['4x² − x = 2x² + 3x + 1 ⇔ 4x² − x − 2x² − 3x − 1 = 0', '⇔ 2x² − 4x − 1 = 0'], [
+    { h: '6x² + 2x + 1 = 0', why: 'De termen van het rechterlid wisselen van teken als je ze naar links brengt.' },
+    { h: '2x² − 4x + 1 = 0', why: '1 wordt −1 als je het naar links brengt.' },
+    { h: '2x² + 2x − 1 = 0', why: '3x wordt −3x: −x − 3x = −4x, niet −x + 3x = 2x.' }]),
+  item('B', '3x² + 1 = x² − 2x + 3', R(2), R(2), R(-2), ['3x² + 1 = x² − 2x + 3 ⇔ 3x² + 1 − x² + 2x − 3 = 0', '⇔ 2x² + 2x − 2 = 0'], [
+    { h: '4x² − 2x + 4 = 0', why: 'De termen van het rechterlid wisselen van teken als je ze naar links brengt.' },
+    { h: '2x² + 2x + 2 = 0', why: '3 wordt −3: 1 − 3 = −2, niet 1 + 3 = 4.' },
+    { h: '2x² − 2x − 2 = 0', why: '−2x wordt +2x: 2x, niet −2x.' }]),
+  item('B', '4x² − 8x + 7 = −3x² + 5x − 1', R(7), R(-13), R(8), ['4x² − 8x + 7 = −3x² + 5x − 1 ⇔ 4x² − 8x + 7 + 3x² − 5x + 1 = 0', '⇔ 7x² − 13x + 8 = 0'], [
+    { h: 'x² − 13x + 8 = 0', why: '4x² + 3x² = 7x², niet x²: naar links brengen betekent het teken omkeren en dan optellen.' },
+    { h: '7x² − 3x + 8 = 0', why: '5x wordt −5x: −8x − 5x = −13x.' },
+    { h: '7x² − 13x + 6 = 0', why: '−1 wordt +1: 7 + 1 = 8, niet 7 − 1 = 6.' }]),
+  item('B', '2x² + 3x − 2 = x² + 5x', R(1), R(-2), R(-2), ['2x² + 3x − 2 = x² + 5x ⇔ 2x² + 3x − 2 − x² − 5x = 0', '⇔ x² − 2x − 2 = 0'], [
+    { h: '3x² + 8x − 2 = 0', why: 'De termen van het rechterlid wisselen van teken als je ze naar links brengt.' },
+    { h: 'x² + 3x − 2 = 0', why: '5x wordt −5x: 3x − 5x = −2x. Vergeet de x-term niet naar links te halen.' },
+    { h: 'x² − 2x + 2 = 0', why: 'Er staat geen constante term rechts: −2 blijft gewoon −2.' }]),
+  // C: haakjes
+  item('C', '(x + 3)(x − 4) = 2(x + 6)', R(1), R(-3), R(-24), ['(x + 3)(x − 4) = 2(x + 6) ⇔ x² − x − 12 = 2x + 12', '⇔ x² − 3x − 24 = 0'], [
+    { h: '(x + 3)(x − 4) − 2(x + 6) = 0', why: 'Werk de haakjes uit: de standaardvorm ax² + bx + c = 0 heeft geen haakjes.' },
+    { h: 'x² − 9x − 24 = 0', why: '(x + 3)(x − 4) = x² − 4x + 3x − 12 = x² − x − 12. Het product 3 · x = +3x, niet −3x.' },
+    { h: 'x² − 3x − 18 = 0', why: '2(x + 6) = 2x + 12: vermenigvuldig ook de 6 met 2.' },
+    { h: 'x² − x − 12 = 2x + 12', why: 'De haakjes kloppen. Breng nu 2x en 12 naar links: ze wisselen van teken.' }]),
+  item('C', '(x − 4)(2x + 3) = x² − 5x + 8', R(1), R(0), R(-20), ['(x − 4)(2x + 3) = x² − 5x + 8 ⇔ 2x² − 5x − 12 = x² − 5x + 8', '⇔ x² − 20 = 0'], [
+    { h: '2x² − 5x − 12 = x² − 5x + 8', why: 'De haakjes kloppen. Breng nu de termen van rechts naar links.' },
+    { h: 'x² + 20 = 0', why: '8 wordt −8: −12 − 8 = −20, niet −12 + 8.' },
+    { h: 'x² − 10x − 20 = 0', why: '−5x − (−5x) = 0: de x-termen heffen elkaar op, er blijft geen x-term over.' }]),
+  item('C', '(2x − 1)(x + 2) = 3', R(2), R(3), R(-5), ['(2x − 1)(x + 2) = 3 ⇔ 2x² + 3x − 2 = 3', '⇔ 2x² + 3x − 5 = 0'], [
+    { h: '2x² + 3x + 5 = 0', why: '3 wordt −3 als je het naar links brengt.' },
+    { h: '2x² − 3x − 5 = 0', why: '(2x − 1)(x + 2) = 2x² + 4x − x − 2 = 2x² + 3x − 2: −1 · x = −x en 2x · 2 = +4x.' },
+    { h: '2x² + 3x − 2 = 3', why: 'De haakjes kloppen. Breng nu 3 naar links: −3.' }]),
+  item('C', 'x(x − 3) = 5', R(1), R(-3), R(-5), ['x(x − 3) = 5 ⇔ x² − 3x = 5', '⇔ x² − 3x − 5 = 0'], [
+    { h: 'x² − 3x + 5 = 0', why: '5 wordt −5 als je het naar links brengt.' },
+    { h: 'x² − 3x = 5', why: 'De haakjes kloppen. Breng nu 5 naar links: −5.' },
+    { h: 'x² − 2x − 5 = 0', why: 'x · (x − 3) = x² − 3x: vermenigvuldig x met beide termen, ook met −3.' }]),
+  item('C', '(x − 2)² = 3x + 4', R(1), R(-7), R(0), ['(x − 2)² = 3x + 4 ⇔ x² − 4x + 4 = 3x + 4', '⇔ x² − 7x = 0'], [
+    { h: 'x² − 4x + 4 = 3x + 4', why: 'De haakjes kloppen. Breng nu 3x en 4 naar links: ze wisselen van teken.' },
+    { h: 'x² − 7x + 8 = 0', why: '4 wordt −4 en heft zich op: 4 − 4 = 0. Er is geen constante term.' },
+    { h: 'x² − x = 0', why: '−4x − 3x = −7x: ook de x-termen moet je naar links halen.' },
+    { h: 'x² + 4 = 3x + 4', why: '(x − 2)² is een merkwaardig product: x² − 2 · x · 2 + 4 = x² − 4x + 4. De middelste term ontbreekt.' }]),
+  item('C', '2(x − 1)(x + 4) = x + 10', R(2), R(5), R(-18), ['2(x − 1)(x + 4) = x + 10 ⇔ 2(x² + 3x − 4) = x + 10', '⇔ 2x² + 6x − 8 = x + 10', '⇔ 2x² + 5x − 18 = 0'], [
+    { h: '2x² + 6x − 8 = x + 10', why: 'De haakjes kloppen. Breng nu x en 10 naar links: ze wisselen van teken.' },
+    { h: '2x² + 7x − 18 = 0', why: 'x wordt −x: 6x − x = 5x, niet 6x + x.' },
+    { h: '2x² + 5x − 2 = 0', why: '10 wordt −10: −8 − 10 = −18.' }]),
+  // D: noemervrij
+  item('D', `${fr('1', '2')}x² ${M} ${fr('3', '4')}x + 1 = 0`, R(2), R(-3), R(4), [`${fr('1', '2')}x² ${M} ${fr('3', '4')}x + 1 = 0 ${EQS} 2x² ${M} 3x + 4 = 0`], [
+    { h: `${fr('1', '2')}x² ${M} ${fr('3', '4')}x + 1 = 0`, why: 'Dit is de gegeven vergelijking. Maak noemervrij: vermenigvuldig elk lid met 4, de kgv van de noemers 2 en 4.' },
+    { h: `2x² ${M} ${fr('3', '4')}x + 4 = 0`, why: 'Vermenigvuldig élke term met 4, ook −¾x: 4 · (−¾x) = −3x.' },
+    { h: '2x² + 3x + 4 = 0', why: '4 · (−¾x) = −3x: het minteken blijft.' }]),
+  item('D', `${fr('x²', '2')} = x + 3`, R(1), R(-2), R(-6), [`${fr('x²', '2')} = x + 3 ${EQS} x² = 2x + 6`, '⇔ x² − 2x − 6 = 0'], [
+    { h: 'x² = 2x + 6', why: 'Noemervrij klopt. Breng nu 2x en 6 naar links: ze wisselen van teken.' },
+    { h: 'x² + 2x + 6 = 0', why: '2x en 6 wisselen van teken als je ze naar links brengt: −2x en −6.' },
+    { h: 'x² − 2x + 3 = 0', why: 'Vermenigvuldig ook het rechterlid met 2: 2 · (x + 3) = 2x + 6.' }]),
+  item('D', `${fr('(x² − 3x)', '2')} = x + 1`, R(1), R(-5), R(-2), [`${fr('(x² − 3x)', '2')} = x + 1 ${EQS} x² ${M} 3x = 2x + 2`, '⇔ x² − 5x − 2 = 0'], [
+    { h: 'x² − 3x = 2x + 2', why: 'Noemervrij klopt. Breng nu 2x en 2 naar links: ze wisselen van teken.' },
+    { h: 'x² − x + 2 = 0', why: '2x wordt −2x en 2 wordt −2: −3x − 2x = −5x en −2, niet +2.' },
+    { h: 'x² − 4x − 1 = 0', why: 'Vermenigvuldig beide leden met 2: ook (x + 1) wordt 2x + 2.' }]),
+  item('D', `${fr('(2x² + x)', '3')} = x ${M} 1`, R(2), R(-2), R(3), [`${fr('(2x² + x)', '3')} = x ${M} 1 ${EQS} 2x² + x = 3x ${M} 3`, '⇔ 2x² − 2x + 3 = 0'], [
+    { h: '2x² + x = 3x − 3', why: 'Noemervrij klopt. Breng nu 3x en −3 naar links: ze wisselen van teken.' },
+    { h: '2x² − 2x − 3 = 0', why: '−3 wordt +3 als je het naar links brengt.' },
+    { h: '2x² − 1 = 0', why: 'Vermenigvuldig ook het rechterlid met 3: 3 · (x − 1) = 3x − 3.' }]),
+  item('D', `${fr('x', '2')} + ${fr('x²', '3')} = 1`, R(2), R(3), R(-6), [`${fr('x', '2')} + ${fr('x²', '3')} = 1 ${EQS} 3x + 2x² = 6`, '⇔ 2x² + 3x − 6 = 0'], [
+    { h: '3x + 2x² = 6', why: 'Noemervrij klopt (× 6). Breng nu 6 naar links en zet de x²-term vooraan: 2x² + 3x − 6 = 0.' },
+    { h: '2x² + 3x + 6 = 0', why: '6 wordt −6 als je het naar links brengt.' },
+    { h: '3x + 2x² = 1', why: 'Vermenigvuldig beide leden met 6: ook het rechterlid. 6 · 1 = 6.' }]),
+  // E: ontbrekende term
+  item('E', 'x² = 5x', R(1), R(-5), R(0), ['x² = 5x ⇔ x² − 5x = 0'], [
+    { h: 'x(x − 5) = 0', why: 'Dit is de ontbonden vorm (stap 2 van het stappenplan). De standaardvorm is een som van termen: x² − 5x = 0.' },
+    { h: 'x² + 5x = 0', why: '5x wordt −5x als je het naar links brengt.' },
+    { h: 'x² = 5x', why: 'Dit is de gegeven vergelijking. Breng 5x naar links, zodat het rechterlid 0 wordt.' }]),
+  item('E', 'x² = 9', R(1), R(0), R(-9), ['x² = 9 ⇔ x² − 9 = 0'], [
+    { h: '(x − 3)(x + 3) = 0', why: 'Dit is de ontbonden vorm (stap 2 van het stappenplan). De standaardvorm is x² − 9 = 0.' },
+    { h: 'x² + 9 = 0', why: '9 wordt −9 als je het naar links brengt.' },
+    { h: 'x² = 9', why: 'Dit is de gegeven vergelijking. Breng 9 naar links, zodat het rechterlid 0 wordt.' }]),
+  item('E', '3x² = 12', R(3), R(0), R(-12), ['3x² = 12 ⇔ 3x² − 12 = 0'], [
+    { h: '3x² + 12 = 0', why: '12 wordt −12 als je het naar links brengt.' },
+    { h: '3x² − 12x = 0', why: '12 heeft geen x: het is de constante term, niet de coëfficiënt van x.' },
+    { h: '3x² = 12', why: 'Dit is de gegeven vergelijking. Breng 12 naar links, zodat het rechterlid 0 wordt.' }]),
+  item('E', '4x² = 12x', R(4), R(-12), R(0), ['4x² = 12x ⇔ 4x² − 12x = 0'], [
+    { h: '4x(x − 3) = 0', why: 'Dit is de ontbonden vorm (stap 2 van het stappenplan). De standaardvorm is een som van termen: 4x² − 12x = 0.' },
+    { h: '4x² + 12x = 0', why: '12x wordt −12x als je het naar links brengt.' },
+    { h: '4x² = 12x', why: 'Dit is de gegeven vergelijking. Breng 12x naar links, zodat het rechterlid 0 wordt.' }]),
+  item('E', '2x² = −6', R(2), R(0), R(6), ['2x² = −6 ⇔ 2x² + 6 = 0'], [
+    { h: '2x² − 6 = 0', why: '−6 wordt +6 als je het naar links brengt.' },
+    { h: '2x² + 6x = 0', why: '−6 heeft geen x: het is de constante term, niet de coëfficiënt van x.' },
+    { h: '2x² = −6', why: 'Dit is de gegeven vergelijking. Breng −6 naar links, zodat het rechterlid 0 wordt.' }]),
+];
+function qL1(it) {
+  const E = { a: it.a, b: it.b, c: it.c }, sol = solve(E), std = polyHTML(E);
+  const wrong = pick(it.wrong, 3);
+  const q = { it, E, sol, given: it.given, steps: [stepStandard({ ...it, std, wrong }), stepABC(E, 5, q => `De parabool met functievoorschrift f(x) = ${polyHTML(q)} snijdt de y-as in c = ${rStr(q.c)}: het groene punt in de tekening.`)], si: 0, work: [], answer: () => `${it.given} ${AR} ${std} = 0, met a = ${rStr(E.a)}, b = ${rStr(E.b)}, c = ${rStr(E.c)}` };
+  return q;
+}
+function genL1() {   // 10 vragen: twee per type, geschud
+  const types = ['A', 'B', 'C', 'D', 'E'];
+  return shuffle(types.flatMap(t => pick(L1.filter(it => it.type === t), 2).map(qL1)));
+}
+// ---------- level 2: ontbinding in factoren ----------
+// faktorisatie als { k: constante factor, f: [[coef x, constant], [coef x, constant]] }
+const rEqP = (f, g) => rEq(f[0], g[0]) && rEq(f[1], g[1]);
+const expand2 = ([p, q], [r, s]) => ({ a: rMul(p, r), b: rAdd(rMul(p, s), rMul(q, r)), c: rMul(q, s) });
+const expandF = v => { const e = expand2(v.f[0], v.f[1]); return { a: rMul(v.k, e.a), b: rMul(v.k, e.b), c: rMul(v.k, e.c) }; };
+const FX = [R(1), R(0)];
+const showF = v => {
+  const [f, g] = v.f, pre = rEq(v.k, R(1)) ? '' : rStr(v.k);
+  if (rEqP(f, g)) return `${pre}(${lin(f[0], f[1])})${SQ}`;
+  if (rEq(f[0], R(1)) && f[1].n === 0) return `${pre}x(${lin(g[0], g[1])})`;
+  return `${pre}(${lin(f[0], f[1])})(${lin(g[0], g[1])})`;
+};
+const rr = n => R(n);
+const gfItem = (a, b, wrong, extra) => ({ m: 'gf', a: rr(a), b: rr(b), c: R(0), F: { k: R(1), f: [FX, [rr(a), rr(b)]] }, wrong, ...extra });
+const vkItem = (sa, sc, alt) => {
+  const F1 = [rr(sa), rr(-sc)], F2 = [rr(sa), rr(sc)];
+  const wrong = alt || [
+    { F: { k: R(1), f: [F1, F1] }, hint: 'Een merkwaardige drieterm heeft een middelste term; die ontbreekt hier.' },
+    { F: { k: R(1), f: [[rr(sa * sa), rr(-sc)], [rr(1), rr(sc)]] }, hint: `Neem de wortel uit de coëfficiënt van x${SQ}: ${sa * sa}x${SQ} = (${lin(rr(sa), R(0))})${SQ}.` },
+    { F: { k: R(1), f: [[rr(sa), rr(-3 * sc)], [rr(sa), rr(1)]] }, hint: 'In een verschil van twee kwadraten staan dezelfde twee getallen met tegengesteld teken, zodat de x-term wegvalt.' },
+  ];
+  return { m: 'vk', a: rr(sa * sa), b: R(0), c: rr(-sc * sc), F: { k: R(1), f: [F1, F2] }, wrong };
+};
+const mwdItem = (sa, sc, sign, alt) => {   // (sa·x + sign·sc)²
+  const G1 = [rr(sa), rr(sign * sc)];
+  const wrong = alt || [
+    { F: { k: R(1), f: [[rr(sa), rr(-sign * sc)], [rr(sa), rr(-sign * sc)]] }, hint: 'Het teken van de middelste term is fout.' },
+    { F: { k: R(1), f: [G1, [rr(sa), rr(-sign * sc)]] }, hint: `De middelste term ontbreekt: dit is geen verschil van twee kwadraten.` },
+    { F: { k: R(1), f: [[rr(sa * sa), rr(sign * sc)], [rr(sa * sa), rr(sign * sc)]] }, hint: `De wortel uit ${sa * sa} is ${sa}, niet ${sa * sa}.` },
+  ];
+  return { m: 'mwd', a: rr(sa * sa), b: rr(2 * sa * sign * sc), c: rr(sc * sc), F: { k: R(1), f: [G1, G1] }, wrong };
+};
+const L2 = [
+  // gemeenschappelijke factor afzonderen (c = 0)
+  gfItem(3, -1, [
+    { F: { k: R(1), f: [FX, [rr(3), rr(1)]] }, hint: 'Het minteken van de x-term moet blijven.' },
+    { F: { k: rr(3), f: [FX, [rr(1), rr(-1)]] }, hint: `${M}x heeft geen factor 3: de gemeenschappelijke factor is x.` },
+    { F: { k: R(1), f: [FX, [rr(3), rr(-3)]] }, hint: `De tweede term is ${M}x = x ${M} 1, niet x ${M} 3.` }]),
+  gfItem(2, -7, [
+    { F: { k: R(1), f: [FX, [rr(2), rr(7)]] }, hint: 'Het minteken van de x-term moet blijven.' },
+    { F: { k: rr(2), f: [FX, [rr(1), rr(-7)]] }, hint: `Werk 2x(x ${M} 7) uit: 2x${SQ} ${M} 14x. Deel elke term door x, niet door 2x.` },
+    { F: { k: R(1), f: [FX, [rr(2), rr(-1)]] }, hint: `${M}7x : x = ${M}7, niet ${M}1.` }]),
+  { m: 'gf', a: rr(3), b: rr(6), c: R(0), F: { k: rr(3), f: [FX, [rr(1), rr(2)]] }, wrong: [
+    { F: { k: rr(3), f: [FX, [rr(1), rr(-2)]] }, hint: 'Het plus-teken moet blijven.' },
+    { F: { k: rr(3), f: [FX, [rr(1), rr(6)]] }, hint: `3x ${M} 6 = 18x: deel 6x ook door 3x, dan krijg je 2.` },
+    { F: { k: rr(3), f: [FX, [rr(1), rr(2)]] }, h: '3(x² + 2x) = 0', why: `3(x${SQ} + 2x) klopt als tussenstap, maar is nog geen product van lineaire factoren: de grootste gemeenschappelijke factor is 3x, want ook x${SQ} en 2x bevatten x.` }], note: `De grootste gemeenschappelijke factor is 3x: 3x${SQ} = 3x ${MD} x en 6x = 3x ${MD} 2.` },
+  gfItem(5, 3, [
+    { F: { k: R(1), f: [FX, [rr(5), rr(-3)]] }, hint: 'Het plus-teken moet blijven.' },
+    { F: { k: rr(5), f: [FX, [rr(1), rr(3)]] }, hint: `5x ${M} 3 = 15x, niet 3x: 3x heeft geen factor 5.` },
+    { F: { k: R(1), f: [FX, [rr(5), rr(1)]] }, hint: `3x : x = 3, niet 1.` }]),
+  { m: 'gf', a: rr(6), b: rr(4), c: R(0), F: { k: rr(2), f: [FX, [rr(3), rr(2)]] }, wrong: [
+    { F: { k: rr(2), f: [FX, [rr(3), rr(-2)]] }, hint: 'Het plus-teken moet blijven.' },
+    { F: { k: rr(6), f: [FX, [rr(1), rr(2)]] }, hint: `6x ${M} 2 = 12x, niet 4x: 4x heeft geen factor 6.` },
+    { F: { k: R(1), f: [FX, [rr(6), rr(4)]] }, why: `x(6x + 4) klopt, maar de grootste gemeenschappelijke factor is 2x: ook 6 en 4 delen 2. Werk 2x(3x + 2) uit: 6x${SQ} + 4x.` }], note: `De grootste gemeenschappelijke factor is 2x: 6x${SQ} = 2x ${MD} 3x en 4x = 2x ${MD} 2.` },
+  { m: 'gf', given: '(2x − 1)(x + 2) = −2', pre: ['(2x − 1)(x + 2) = −2 ' + EQS + ' 2x² + 3x − 2 = −2', EQS + ' 2x² + 3x = 0'], a: rr(2), b: rr(3), c: R(0), F: { k: R(1), f: [FX, [rr(2), rr(3)]] }, wrong: [
+    { F: { k: R(1), f: [FX, [rr(2), rr(-3)]] }, hint: 'Het plus-teken moet blijven.' },
+    { F: { k: rr(2), f: [FX, [rr(1), rr(3)]] }, hint: `2x ${M} 3 = 6x, niet 3x.` },
+    { F: { k: R(1), f: [[rr(2), rr(3)], [rr(1), rr(1)]] }, hint: `Haakjes uitwerken geeft 2x${SQ} + 5x + 3: er is geen constante term.` }] },
+  { m: 'gf', a: rr(2), b: rr(-4), c: rr(2), F: { k: rr(2), f: [[rr(1), rr(-1)], [rr(1), rr(-1)]] }, wrong: [
+    { F: { k: R(1), f: [[rr(2), rr(-1)], [rr(2), rr(-1)]] }, why: `(2x ${M} 1)${SQ} = 4x${SQ} ${M} 4x + 1. Eerst 2 afzonderen: 2(x${SQ} ${M} 2x + 1), en dan is x${SQ} ${M} 2x + 1 = (x ${M} 1)${SQ}.` },
+    { F: { k: R(1), f: [[rr(2), rr(-2)], [rr(2), rr(-2)]] }, why: `(2x ${M} 2)${SQ} = 4(x ${M} 1)${SQ} = 4x${SQ} ${M} 8x + 4. De factor vóór het kwadraat is 2, niet 4.` },
+    { F: { k: rr(2), f: [[rr(1), rr(0)], [rr(1), rr(0)]] }, h: '2(x² − 2x + 1) = 0', why: `2(x${SQ} ${M} 2x + 1) klopt als tussenstap, maar x${SQ} ${M} 2x + 1 is een merkwaardig product: (x ${M} 1)${SQ}. Werk verder tot een product.` }], note: `Eerst de factor 2 afzonderen: 2(x${SQ} ${M} 2x + 1). Dan is x${SQ} ${M} 2x + 1 een merkwaardige drieterm: (x ${M} 1)${SQ}.`, lineq: 'x − 1 = 0',
+    tw: `De drie termen delen de factor 2: 2x${SQ} = 2 ${MD} x${SQ}, ${M}4x = 2 ${MD} (${M}2x) en 2 = 2 ${MD} 1. Eerst die factor 2 afzonderen, daarna bekijk je wat er overblijft.`,
+    tn: { vk: 'Er is een x-term; een verschil van twee kwadraten heeft geen middelste term.', mwd: 'Zonder de factor 2 af te zonderen is er geen merkwaardige drieterm: 2x² is geen kwadraat. Kijk eerst naar een gemeenschappelijke factor.' } },
+  // verschil van twee kwadraten (b = 0)
+  vkItem(2, 3),
+  vkItem(1, 5, [
+    { F: { k: R(1), f: [[rr(1), rr(-5)], [rr(1), rr(-5)]] }, hint: 'Een merkwaardige drieterm heeft een middelste term; die ontbreekt hier.' },
+    { F: { k: R(1), f: [[rr(1), rr(-25)], [rr(1), rr(1)]] }, hint: `x${SQ} ${M} 25 = x${SQ} ${M} 5${SQ}: neem de wortel uit 25, dat is 5.` },
+    { F: { k: R(1), f: [[rr(1), rr(-15)], [rr(1), rr(1)]] }, hint: 'In een verschil van twee kwadraten staan dezelfde twee getallen met tegengesteld teken, zodat de x-term wegvalt.' }]),
+  vkItem(3, 4),
+  vkItem(5, 2),
+  vkItem(4, 9),
+  vkItem(7, 1),
+  // merkwaardige drieterm (D = 0)
+  mwdItem(2, 3, -1),
+  mwdItem(1, 3, 1, [
+    { F: { k: R(1), f: [[rr(1), rr(-3)], [rr(1), rr(-3)]] }, hint: 'Het teken van de middelste term is fout.' },
+    { F: { k: R(1), f: [[rr(1), rr(-3)], [rr(1), rr(3)]] }, hint: 'De middelste term ontbreekt: dit is geen verschil van twee kwadraten.' },
+    { F: { k: R(1), f: [[rr(1), rr(9)], [rr(1), rr(9)]] }, hint: `(x + 9)${SQ} = x${SQ} + 18x + 81: de wortel uit 9 is 3.` }]),
+  mwdItem(3, 1, 1),
+  mwdItem(3, 1, -1),
+  mwdItem(1, 5, -1, [
+    { F: { k: R(1), f: [[rr(1), rr(5)], [rr(1), rr(5)]] }, hint: 'Het teken van de middelste term is fout.' },
+    { F: { k: R(1), f: [[rr(1), rr(-5)], [rr(1), rr(5)]] }, hint: 'De middelste term ontbreekt: dit is geen verschil van twee kwadraten.' },
+    { F: { k: R(1), f: [[rr(1), rr(-25)], [rr(1), rr(-25)]] }, hint: `(x ${M} 25)${SQ} = x${SQ} ${M} 50x + 625: de wortel uit 25 is 5.` }]),
+  mwdItem(2, 5, 1),
+  mwdItem(5, 3, -1),
+];
+const TYPE_NAME = { gf: 'een gemeenschappelijke factor afzonderen', vk: 'een verschil van twee kwadraten', mwd: 'een merkwaardige drieterm' };
+const TYPE_WHY = {
+  gf: `c = 0: elke term bevat x (of een grotere gemeenschappelijke factor). ma + mb = m${MD}(a + b).`,
+  vk: `Er is geen x-term (b = 0) en a en ${M}c zijn kwadraten. a${SQ} ${M} b${SQ} = (a ${M} b)(a + b).`,
+  mwd: `De eerste en de laatste term zijn kwadraten en de middelste term is 2 ${MD} (wortel uit de eerste) ${MD} (wortel uit de laatste). a${SQ} ± 2ab + b${SQ} = (a ± b)${SQ}.`,
+};
+const TYPE_NOT = {
+  gf: t => t === 'vk' ? `Er is wél een x-term; een verschil van twee kwadraten heeft geen middelste term.` : `Kijk eerst naar een gemeenschappelijke factor: elke term bevat x. Pas als dat niet kan, zoek je een merkwaardige drieterm.`,
+  vk: t => t === 'gf' ? `De termen hebben geen gemeenschappelijke factor: de constanten delen geen factor.` : `Er is geen x-term; een merkwaardige drieterm (a ± b)${SQ} heeft altijd een middelste term 2ab.`,
+  mwd: t => t === 'gf' ? `De termen hebben geen gemeenschappelijke factor: de constanten delen geen factor.` : `Er is een x-term; een verschil van twee kwadraten heeft geen middelste term.`,
+};
+function stepType2(it, E) {
+  const opts = shuffle(['gf', 'vk', 'mwd']);
+  return {
+    n: 'Ontbinding herkennen', title: 'Welke ontbinding in factoren past hier?', sub: 'Doorloop de drie mogelijkheden van stap 2.', mode: 'choice', pts: 2,
+    options: () => opts.map(t => ({ h: TYPE_NAME[t].charAt(0).toUpperCase() + TYPE_NAME[t].slice(1) })),
+    choose(i) {
+      const t = opts[i], ok = t === it.m, whyRight = it.tw || TYPE_WHY[it.m];
+      return { ok, pts: ok ? 2 : 0, head: ok ? `Juist: ${TYPE_NAME[it.m]}.` : `Fout: jij koos ${TYPE_NAME[t]}. Hier past ${TYPE_NAME[it.m]}.`, why: ok ? whyRight : `${(it.tn && it.tn[t]) || TYPE_NOT[it.m](t)} ${whyRight}`, lines: [] };
+    },
+  };
+}
+function stepFactor2(it, E, pts = 3) {
+  const std = polyHTML(E), opts = shuffle([{ F: it.F, why: null }].concat(pick(it.wrong, 3))), sol = solve(E);
+  opts.forEach(o => { o.disp = o.h || `${showF(o.F)} = 0`; });
+  const right = opts.find(o => o.why === null), rightDisp = `${showF(it.F)} = 0`;
+  const note = it.note || (it.m === 'vk' ? `${std} is een <b>verschil van twee kwadraten</b>: (${lin(rSqrt(E.a), R(0))})${SQ} ${M} ${rStr(rSqrt(rAbs(E.c)))}${SQ}.` : it.m === 'mwd' ? `${std} is een <b>merkwaardige drieterm</b>: (${lin(rSqrt(E.a), R(0))})${SQ} ${M} 2${MD}${lin(rSqrt(E.a), R(0))}${MD}${rStr(rMul(rSqrt(E.a), sol.roots[0]))} + ${rStr(rSqrt(E.c))}${SQ}.` : `Beide termen delen de factor ${it.F.k.n === 1 ? 'x' : rStr(it.F.k) + 'x'}.`);
+  const f = it.F.f;
+  const lineq = it.lineq || (it.m === 'mwd' ? `${lin(f[0][0], f[0][1])} = 0` : `${f[0][1].n === 0 && rEq(f[0][0], R(1)) ? 'x = 0 of ' : ''}${it.m === 'vk' ? `${lin(f[0][0], f[0][1])} = 0 of ${lin(f[1][0], f[1][1])} = 0` : `${lin(f[1][0], f[1][1])} = 0`}`);
+  const head1 = `${std} = 0 ${EQS} ${showF(it.F)} = 0`, work1 = it.pre ? `${EQS} ${showF(it.F)} = 0` : head1;
+  return {
+    n: 'Ontbinding', title: 'Welke ontbinding in factoren is juist?', sub: 'Reken eerst op je kladblad, kies daarna pas.', mode: 'choice', pts,
+    gate: `Ontbind ${std} in factoren (${it.m === 'gf' ? 'gemeenschappelijke factor' : it.m === 'vk' ? 'verschil van twee kwadraten' : 'merkwaardige drieterm'}) en schrijf het nulproduct.`,
+    options: () => opts.map(o => ({ h: o.disp })),
+    choose(i) {
+      const o = opts[i], ok = o.why === null;
+      const whyWrong = o.why || `Werk het uit: ${showF(o.F)} = ${polyHTML(expandF(o.F))}. ${o.hint}`;
+      return { ok, pts: ok ? pts : 0, head: ok ? `Juist: ${head1}.` : `Fout: jij koos ${o.disp}. Juist is ${rightDisp}.`, why: ok ? note : `${whyWrong} ${note}`, lines: [work1] };
+    },
+  };
+}
+// nulproduct: welke vergelijkingen volgen? (de leerling zoekt ze zelf; de regel komt pas na de keuze in de uitwerking)
+function stepNull(it, pts = 2) {
+  const f = it.F.f, F0 = lin(f[0][0], f[0][1]), F1 = lin(f[1][0], f[1][1]), kx = it.m === 'gf' && it.F.k.n !== 1;
+  const flip = lin(f[0][0], rNeg(f[0][1])), same = `De factoren zijn niet aan elkaar gelijk: een product is nul als minstens één van de factoren nul is, dus stel elke factor afzonderlijk gelijk aan nul.`;
+  let opts;
+  if (it.lineq) opts = [   // 2(x − 1)²: de factor 2 is nooit nul
+    { h: it.lineq, why: null },
+    { h: `${lin(f[1][0], rNeg(f[1][1]))} = 0`, why: `Het teken in de haak blijft: (x ${M} 1)${SQ} = 0 ${EQS} x ${M} 1 = 0.` },
+    { h: 'x = 0', why: `De factor 2 is nooit nul. Het kwadraat (x ${M} 1)${SQ} is nul als zijn basis nul is: x ${M} 1 = 0.` },
+    { h: `${lin(rMul(R(2), f[1][0]), f[1][1])} = 0`, why: `De factor 2 staat vóór het kwadraat, niet in de haak: 2(x ${M} 1)${SQ} = 0 ${EQS} (x ${M} 1)${SQ} = 0 ${EQS} x ${M} 1 = 0.` }];
+  else if (it.m === 'mwd') opts = [
+    { h: `${F0} = 0`, why: null },
+    { h: `${flip} = 0`, why: `Het teken in de haak blijft: (${F0})${SQ} = 0 ${EQS} ${F0} = 0.` },
+    { h: 'x = 0', why: `Een kwadraat is nul als zijn basis nul is: ${F0} = 0, niet x = 0.` },
+    { h: `${lin(f[0][0], R(0))} = 0`, why: `De hele factor is nul, ook de constante term: ${F0} = 0.` }];
+  else if (it.m === 'vk') opts = [
+    { h: `${F0} = 0 v ${F1} = 0`, why: null },
+    { h: `${F0} = 0`, why: `Beide factoren geven een vergelijking: ook ${F1} = 0.` },
+    { h: `${F0} = ${F1}`, why: same },
+    { h: `${F0} = 0 v ${F0} = 0`, why: `De tweede factor is ${F1}, met een ander teken.` }];
+  else opts = [   // gemeenschappelijke factor x v kx
+    { h: `${kx ? F0 : 'x'} = 0 v ${F1} = 0`, why: null },
+    { h: `${F1} = 0`, why: `Vergeet de eerste factor niet: ${kx ? F0 : 'x'} = 0 geeft ook een oplossing.` },
+    { h: `${kx ? F0 : 'x'} = 0`, why: `Ook de tweede factor moet je nul stellen: ${F1} = 0.` },
+    { h: `${kx ? F0 : 'x'} = ${F1}`, why: same }];
+  opts = shuffle(opts);
+  const right = opts.find(o => o.why === null), line = `${EQS} ${right.h}`;
+  return {
+    n: 'Nulproduct', title: 'Welke vergelijkingen volgen uit het nulproduct?', sub: 'Reken eerst op je kladblad, kies daarna pas.', mode: 'choice', pts,
+    gate: `Wat volgt er uit ${showF(it.F)} = 0? Schrijf de vergelijking(en) die je moet oplossen.`,
+    options: () => opts.map(o => ({ h: o.h })),
+    choose(i) {
+      const o = opts[i], ok = o.why === null;
+      return { ok, pts: ok ? pts : 0, head: ok ? `Juist: ${line}.` : `Fout: jij koos ${EQS} ${o.h}. Juist is ${line}.`, why: ok ? `Een product is nul als minstens één van de factoren nul is: je stelt elke factor afzonderlijk gelijk aan nul.` : o.why, lines: [line] };
+    },
+  };
+}
+function methodRootMis2(E, sol, it) {
+  const out = [], f = it.F.f, p = f[1][0], q = f[1][1];
+  if (it.m === 'gf' && sol.kind === 'one') {
+    const x0 = sol.roots[0], lin0 = it.lineq || 'x − 1 = 0';
+    out.push({ v: [rNeg(x0)], why: `${it.F.k.n === 1 ? '' : `De factor ${rStr(it.F.k)} is nooit nul, dus `}(${lin(f[1][0], f[1][1])})${SQ} = 0 ${EQS} ${lin0} ${EQS} x = ${rHTML(x0)}. Naar het andere lid verplaatsen verandert het teken.` });
+    out.push({ v: [R(0)], why: `${showF(it.F)} = 0 ${EQS} (${lin(f[1][0], f[1][1])})${SQ} = 0 ${EQS} ${lin0}: x = 0 voldoet niet, want ${polyHTML(expandF(it.F))} in 0 geeft ${rStr(it.F.k)}, niet 0.` });
+    out.push({ v: [it.F.k], why: `${rStr(it.F.k)} is de constante factor, geen wortel: ${showF(it.F)} = 0 ${EQS} ${lin0} ${EQS} x = ${rHTML(x0)}.` });
+    return out;
+  }
+  if (it.m === 'gf') {
+    const r2 = rDiv(rNeg(q), p);
+    out.push({ v: [R(0), rDiv(q, p)], why: `${lin(p, q)} = 0 ${EQS} ${lin(p, R(0))} = ${rHTML(rNeg(q))} ${EQS} x = ${rHTML(r2)}. Naar het andere lid verplaatsen verandert het teken.` });
+    out.push({ v: [r2, r2], why: `Vergeet de factor x niet: een product is nul als één van de factoren nul is, dus x = 0 v ${lin(p, q)} = 0.` });
+    out.push({ v: [R(0), rDiv(p, q)], why: `${lin(p, q)} = 0 ${EQS} ${lin(p, R(0))} = ${rHTML(rNeg(q))} ${EQS} x = ${rHTML(r2)}: deel door ${rStr(p)}, je keerde de breuk om.` });
+  } else if (it.m === 'vk') {
+    const sa = f[1][0], sc = rAbs(f[1][1]), half = rDiv(sc, sa), big = rDiv(rAbs(E.c), E.a), inv = rDiv(sa, sc);
+    out.push({ v: [rDiv(rNeg(E.c), E.a), rDiv(rAbs(E.c), E.a)], why: `${rEq(E.a, R(1)) ? `x${SQ} = ${rStr(rAbs(E.c))}` : `${rStr(E.a)}x${SQ} = ${rStr(rAbs(E.c))} ${EQS} x${SQ} = ${rHTML(big)}`} ${EQS} x = ±${rHTML(sc)}, niet ±${rHTML(big)}: uit x${SQ} = ${rHTML(big)} volgt x = de wortel daarvan.` });
+    out.push({ v: [rNeg(half), half], why: `${lin(f[0][0], f[0][1])} = 0 ${EQS} ${lin(f[0][0], R(0))} = ${rHTML(sc)} ${EQS} x = ${rHTML(half)}. Verdeel door ${rStr(sa)}, niet ${rStr(rMul(R(2), sa))}: je nam de helft.` });
+    out.push({ v: [rNeg(inv), inv], why: `${lin(f[0][0], f[0][1])} = 0 ${EQS} ${lin(f[0][0], R(0))} = ${rHTML(sc)} ${EQS} x = ${rHTML(half)}, niet ${rHTML(inv)}: je keerde de breuk om.` });
+  } else {
+    const x0 = sol.roots[0];
+    out.push({ v: [rNeg(x0)], why: `${lin(p, q)} = 0 ${EQS} ${lin(p, R(0))} = ${rHTML(rNeg(q))} ${EQS} x = ${rHTML(x0)}. Naar het andere lid verplaatsen verandert het teken.` });
+    out.push({ v: [R(0)], why: `Een kwadraat is alleen nul als de basis nul is: ${lin(p, q)} = 0 ${EQS} x = ${rHTML(x0)}.` });
+    out.push({ v: [rDiv(R(1), x0)], why: `${lin(p, q)} = 0 ${EQS} ${lin(p, R(0))} = ${rHTML(rNeg(q))} ${EQS} x = ${rHTML(x0)}, niet ${rHTML(rDiv(R(1), x0))}: je keerde de breuk om.` });
+  }
+  return out;
+}
+function stepRoots2(it, E, pts = 3) {
+  const sol = solve(E), exp = sol.roots.slice(), one = sol.kind === 'one';
+  const opts = pickOpts(exp, methodRootMis2(E, sol, it), pairKey);
+  const labels = one ? ['x₁ = x₂'] : ['x₁', 'x₂'];
+  const f = it.F.f, p = f[1][0], q = f[1][1];
+  const x1 = exp[0], x2 = exp.length > 1 ? exp[1] : exp[0], r2 = rDiv(rNeg(q), p);   // r2: wortel van de tweede factor
+  const lineX = one ? `${EQS} x = ${rHTML(x1)}` : it.m === 'gf' ? `${EQS} x = 0 v x = ${rHTML(r2)}` : `${EQS} x = ${rHTML(rDiv(rAbs(q), p))} v x = ${rHTML(rDiv(rNeg(rAbs(q)), p))}`;
+  const tail = [lineX, setHTML(exp)];
+  const fmtV = v => one ? rStr(v[0]) : `${rStr(v[0])} en ${rStr(v[1])}`;
+  const generic = tail.join(' · ');
+  const explain = vals => {
+    const hit = i => exp.some(r => rEq(r, vals[i]));
+    const mis = methodRootMis2(E, sol, it).find(m => samePair(m.v, vals));
+    if (mis) return { why: mis.why, partial: false };
+    if (!one && hit(0) !== hit(1)) { const bad = hit(0) ? 1 : 0, good = exp.find(r => rEq(r, vals[1 - bad])); return { why: `${bad ? 'x₁' : 'x₂'} = ${rHTML(good)} is juist. ${bad ? 'x₂' : 'x₁'} = ${rStr(vals[bad])} is fout. ${generic}`, partial: true }; }
+    if (!one && rEq(vals[0], vals[1])) return { why: `Je gaf twee keer dezelfde wortel; er zijn twee verschillende. ${generic}`, partial: false };
+    return { why: `Controleer: ${generic}`, partial: false };
+  };
+  return {
+    n: 'Wortels', title: one ? 'Bereken de dubbele wortel.' : 'Bereken de twee wortels.', sub: `Los ${one ? 'de lineaire vergelijking' : 'de twee lineaire vergelijkingen'} op.`,
+    mode: 'typen', fields: labels, pts, exp,
+    options: () => opts.map(o => ({ h: setHTML(o.v) })),
+    check(vals) {
+      const ok = one ? rEq(vals[0], exp[0]) : (exp.every(r => vals.some(v => rEq(v, r))) && !rEq(vals[0], vals[1]));
+      const ex = ok ? null : explain(vals), got = ok ? pts : (!one && ex.partial ? Math.ceil(pts / 2) : 0);
+      return { ok, pts: got, head: ok ? `Juist: ${setHTML(exp)}.` : (got ? `Half juist: jij gaf ${fmtV(vals)}.` : `Fout: jij gaf ${fmtV(vals)}.`), why: ok ? generic : ex.why, lines: tail, reveal: () => { reveal({ par: true, dots: true, labels: true }); $('lg-par').innerHTML = `parabool<span class="long"> met functievoorschrift</span> f(x) = ${polyHTML(E)}</span>`; } };
+    },
+    choose(i) {
+      const o = opts[i], ok = o.why === null, ex = ok ? null : explain(o.v);
+      return { ok, pts: ok ? pts : 0, head: ok ? `Juist: ${setHTML(exp)}.` : `Fout: jij koos ${setHTML(o.v)}.`, why: ok ? generic : ex.why, lines: tail, reveal: () => { reveal({ par: true, dots: true, labels: true }); $('lg-par').innerHTML = `parabool<span class="long"> met functievoorschrift</span> f(x) = ${polyHTML(E)}</span>`; } };
+    },
+  };
+}
+function qL2(it) {
+  const E = { a: it.a, b: it.b, c: it.c }, sol = solve(E), std = polyHTML(E);
+  const q = { it, E, sol, given: it.given || `${std} = 0`, steps: [stepType2(it, E), stepFactor2(it, E), stepNull(it), stepRoots2(it, E)], si: 0, pre: it.pre || null, work: it.pre ? it.pre.slice() : [], showC: true,
+    answer: () => `${it.given || std + ' = 0'} ${AR} ${setHTML(sol.roots)} (${TYPE_NAME[it.m]})` };
+  return q;
+}
+function genL2() {   // 10 vragen: 4 × factor, 3 × verschil van kwadraten, 3 × merkwaardige drieterm
+  const by = t => pick(L2.filter(it => it.m === t), t === 'gf' ? 4 : 3);
+  return shuffle(['gf', 'vk', 'mwd'].flatMap(by).map(qL2));
+}
+
+// ---------- level 3: som en product ----------
+const L3 = [
+  { a: 1, b: 6, c: 5 },            // cursusvoorbeeld
+  { a: 1, b: 1, c: -30 },          // oefening 5e
+  { a: 1, b: -3, c: -4, given: 'Bepaal x zodat f(x) = 6, met f(x) = x² − 3x + 2.', pre: [`x² ${M} 3x + 2 = 6 ${EQS} x² ${M} 3x ${M} 4 = 0`] },   // oefening 8b
+  { a: 1, b: -7, c: 12 }, { a: 1, b: 2, c: -15 }, { a: 1, b: -2, c: -8 }, { a: 1, b: 9, c: 18 }, { a: 1, b: -5, c: -14 },
+  { a: 1, b: 4, c: -21 }, { a: 1, b: -1, c: -12 }, { a: 1, b: 10, c: 21 }, { a: 1, b: -9, c: 20 }, { a: 1, b: 1, c: -20 },
+  { a: 1, b: -6, c: -16 }, { a: 1, b: 7, c: 10 }, { a: 1, b: -4, c: -5 }, { a: 1, b: -11, c: 24 }, { a: 1, b: 12, c: 27 },
+  { a: 1, b: -3, c: -10 }, { a: 3, b: -6, c: -9 },
+];
+function spOptions(it, E, S, P) {
+  const one = rEq(E.a, R(1)), wrong = [];
+  if (!one) wrong.push({ v: [rNeg(E.b), E.c], why: `Vergeet niet door a te delen: S = ${M}b/a = ${rHTML(rNeg(E.b))}/${rStr(E.a)} = ${rHTML(S)} en P = c/a = ${rHTML(E.c)}/${rStr(E.a)} = ${rHTML(P)}.` });
+  else wrong.push({ v: [E.b, E.c], why: `S = ${M}b/a = ${M}${rStr(E.b)}: het minteken hoort bij de formule S = ${M}b/a.` });
+  wrong.push({ v: [rNeg(E.b), rNeg(E.c)], why: `P = c/a = ${one ? '' : `${rHTML(E.c)}/${rStr(E.a)} = `}${rHTML(P)}: c = ${rHTML(E.c)} is ${E.c.n < 0 ? 'negatief' : 'positief'}, het teken blijft.` });
+  wrong.push({ v: [P, S], why: `Je verwisselde S en P: S = x₁ + x₂ = ${M}b/a is de som, P = x₁ ${MD} x₂ = c/a is het product.` });
+  return [{ v: [S, P], why: null }].concat(wrong.filter(w => !(rEq(w.v[0], S) && rEq(w.v[1], P))));
+}
+function stepSP(it, E, pts = 4) {
+  const S = rDiv(rNeg(E.b), E.a), P = rDiv(E.c, E.a), one = rEq(E.a, R(1)), std = polyHTML(E);
+  const opts = shuffle(spOptions(it, E, S, P).slice(0, 4));
+  const fmt = v => `S = ${rHTML(v[0])} en P = ${rHTML(v[1])}`;
+  const lS = `S = ${M}b/a = ${one ? '' : `${rHTML(rNeg(E.b))}/${rStr(E.a)} = `}${rHTML(S)}`, lP = `P = c/a = ${one ? '' : `${rHTML(E.c)}/${rStr(E.a)} = `}${rHTML(P)}`;
+  return {
+    n: 'Som en product', title: 'Bereken de som en het product van de wortels.', sub: 'Reken eerst op je kladblad, kies daarna pas.', mode: 'choice', pts,
+    gate: `Bereken voor ${std} = 0 de som S = ${M}b/a en het product P = c/a van de wortels.`,
+    options: () => opts.map(o => ({ h: fmt(o.v) })),
+    choose(i) {
+      const o = opts[i], ok = o.why === null;
+      return { ok, pts: ok ? pts : 0, head: ok ? `Juist: ${fmt(o.v)}.` : `Fout: jij koos ${fmt(o.v)}. Juist is ${fmt([S, P])}.`, why: ok ? `De wortels liggen symmetrisch rond de symmetrieas van de parabool: x = S/2 = ${rHTML(rDiv(S, R(2)))}.` : o.why, lines: [lS, lP] };
+    },
+  };
+}
+function spMis(E, S, P, exp) {
+  const out = [];
+  if (!rEq(S, R(0))) out.push({ v: [rNeg(exp[0]), rNeg(exp[1])].sort((x, y) => rNum(x) - rNum(y)), why: `${rHTML(rNeg(exp[0]))} en ${rHTML(rNeg(exp[1]))} hebben product ${rHTML(P)}, maar som ${rHTML(rNeg(S))}. Je zoekt twee getallen met som ${rHTML(S)}.` });
+  out.push({ v: [exp[0], rNeg(exp[1])], why: `${rHTML(exp[0])} en ${rHTML(rNeg(exp[1]))} hebben som ${rHTML(rAdd(exp[0], rNeg(exp[1])))} en product ${rHTML(rMul(exp[0], rNeg(exp[1])))}, niet ${rHTML(P)}.` });
+  out.push({ v: [S, P], why: `${rHTML(S)} en ${rHTML(P)} zijn S en P, niet de wortels: hun product is ${rHTML(rMul(S, P))}, niet ${rHTML(P)}.` });
+  if (P.d === 1 && P.n !== 0) {   // delersparen met juist product maar verkeerde som
+    const n = Math.abs(P.n), seen = new Set();
+    for (let d = 1; d <= Math.sqrt(n); d++) if (n % d === 0) for (const [p, q] of [[d, n / d], [-d, -(n / d)], [-d, n / d], [d, -(n / d)]]) {
+      const pr = [R(p), R(q)].sort((x, y) => rNum(x) - rNum(y)), k = pairKey(pr);
+      if (rNum(rMul(pr[0], pr[1])) === P.n && !rEq(rAdd(pr[0], pr[1]), S) && !seen.has(k)) { seen.add(k); out.push({ v: pr, why: `${rHTML(pr[0])} en ${rHTML(pr[1])} hebben product ${rHTML(P)}, maar som ${rHTML(rAdd(pr[0], pr[1]))}, niet ${rHTML(S)}.` }); }
+    }
+  }
+  return out;
+}
+const samePair = (a, b) => a.length === b.length && ((a.every((v, i) => rEq(v, b[i]))) || (a.length === 2 && rEq(a[0], b[1]) && rEq(a[1], b[0])));
+function stepRoots3(it, E, pts = 6) {
+  const sol = solve(E), exp = sol.roots.slice(), S = rDiv(rNeg(E.b), E.a), P = rDiv(E.c, E.a), MIS = spMis(E, S, P, exp);
+  const opts = pickOpts(exp, MIS, pairKey);
+  const tail = [`${EQS} x = ${rHTML(exp[0])} v x = ${rHTML(exp[1])}`, setHTML(exp)], generic = tail.join(' · ');
+  const par = v => v.n < 0 ? `(${rHTML(v)})` : rHTML(v);
+  const checkTxt = `Controleer: ${rHTML(exp[0])} + ${par(exp[1])} = ${rHTML(S)} = S en ${rHTML(exp[0])} ${MD} ${par(exp[1])} = ${rHTML(P)} = P.`;
+  const explain = vals => {
+    const hit = i => exp.some(r => rEq(r, vals[i]));
+    const mis = MIS.find(m => samePair(m.v, vals));
+    if (mis) return { why: mis.why, partial: false };
+    if (hit(0) !== hit(1)) { const bad = hit(0) ? 1 : 0, good = exp.find(r => rEq(r, vals[1 - bad])); return { why: `${bad ? 'x₁' : 'x₂'} = ${rHTML(good)} is juist. ${bad ? 'x₂' : 'x₁'} = ${rStr(vals[bad])} is fout. ${generic}`, partial: true }; }
+    if (rEq(vals[0], vals[1])) return { why: `Je gaf twee keer hetzelfde getal; er zijn twee verschillende. ${generic}`, partial: false };
+    return { why: `Controleer: de som moet ${rHTML(S)} zijn en het product ${rHTML(P)}. ${generic}`, partial: false };
+  };
+  return {
+    n: 'Wortels', title: 'Zoek de twee getallen.', sub: `Twee getallen met som ${rHTML(S)} en product ${rHTML(P)}.`, mode: 'typen', fields: ['x₁', 'x₂'], pts, exp,
+    options: () => opts.map(o => ({ h: setHTML(o.v) })),
+    check(vals) {
+      const ok = exp.every(r => vals.some(v => rEq(v, r))) && !rEq(vals[0], vals[1]);
+      const ex = ok ? null : explain(vals), got = ok ? pts : (ex.partial ? Math.floor(pts / 2) : 0);
+      return { ok, pts: got, head: ok ? `Juist: ${setHTML(exp)}.` : (got ? `Half juist: jij gaf ${rStr(vals[0])} en ${rStr(vals[1])}.` : `Fout: jij gaf ${rStr(vals[0])} en ${rStr(vals[1])}.`), why: ok ? checkTxt : ex.why, lines: tail, reveal: () => { reveal({ par: true, dots: true, labels: true }); $('lg-par').innerHTML = `parabool<span class="long"> met functievoorschrift</span> f(x) = ${polyHTML(E)}</span>`; } };
+    },
+    choose(i) {
+      const o = opts[i], ok = o.why === null, ex = ok ? null : explain(o.v);
+      return { ok, pts: ok ? pts : 0, head: ok ? `Juist: ${setHTML(exp)}.` : `Fout: jij koos ${setHTML(o.v)}.`, why: ok ? generic : ex.why, lines: tail, reveal: () => { reveal({ par: true, dots: true, labels: true }); $('lg-par').innerHTML = `parabool<span class="long"> met functievoorschrift</span> f(x) = ${polyHTML(E)}</span>`; } };
+    },
+  };
+}
+function qL3(it) {
+  const E = { a: R(it.a), b: R(it.b), c: R(it.c) }, sol = solve(E), std = polyHTML(E);
+  return { it, E, sol, given: it.given || `${std} = 0`, steps: [stepSP(it, E), stepRoots3(it, E)], si: 0, pre: it.pre || null, work: it.pre ? it.pre.slice() : [], showC: true,
+    answer: () => `${it.given || std + ' = 0'} ${AR} ${setHTML(sol.roots)} (som en product)` };
+}
+function genL3() { return shuffle(pick(L3, 10).map(qL3)); }
+
+// ---------- level 4: discriminant ----------
+const rDec = p => {   // rationale met noemer 2^i·5^j als kommagetal tonen
+  let d = p.d, i = 0, j = 0; while (d % 2 === 0) { d /= 2; i++; } while (d % 5 === 0) { d /= 5; j++; }
+  return d === 1 ? { ...p, dec: Math.max(i, j) } : p;
+};
+const dOf = E => rDec(rSub(rMul(E.b, E.b), rMul(R(4), rMul(E.a, E.c))));
+const sqH = p => p.n < 0 ? `(${rStr(p)})${SQ}` : `${rStr(p)}${SQ}`;
+const dCalcH = E => `${sqH(E.b)} ${M} 4${MD}${paren(E.a)}${MD}${paren(E.c)}`;   // bv. "5² − 4·2·(−3)"
+const dLine = (E, D) => `D = b${SQ} ${M} 4ac = ${dCalcH(E)} = ${rHTML(D)}`;
+function dMis(E, D) {
+  const out = [], b2 = rMul(E.b, E.b), ac4 = rMul(R(4), rMul(E.a, E.c));
+  if (E.b.n < 0) out.push({ v: [rSub(rNeg(b2), ac4)], why: `(${rStr(E.b)})${SQ} = ${rStr(b2)}: het kwadraat van een negatief getal is positief. Reken eerst b${SQ} uit, daarna 4${MD}a${MD}c.` });
+  out.push({ v: [rAdd(b2, ac4)], why: `Het minteken hoort bij de formule D = b${SQ} ${M} 4ac. 4${MD}${paren(E.a)}${MD}${paren(E.c)} = ${rStr(ac4)}, dus ${rStr(b2)} ${M} (${rStr(ac4)}) = ${rStr(D)}.` });
+  out.push({ v: [rSub(rMul(E.c, E.c), rMul(R(4), rMul(E.a, E.b)))], why: `a = ${rStr(E.a)} is de coëfficiënt van x${SQ}, b = ${rStr(E.b)} die van x en c = ${rStr(E.c)} de constante term: D = b${SQ} ${M} 4${MD}a${MD}c.` });
+  out.push({ v: [rSub(b2, rMul(E.a, E.c))], why: `Vergeet de factor 4 niet: D = b${SQ} ${M} 4${MD}a${MD}c.` });
+  out.push({ v: [b2], why: `Je trekt nog 4${MD}a${MD}c af: D = b${SQ} ${M} 4${MD}${paren(E.a)}${MD}${paren(E.c)}.` });
+  out.push({ v: [rNeg(ac4)], why: `Je bent de term b${SQ} vergeten: D = ${sqH(E.b)} ${M} 4${MD}a${MD}c.` });
+  out.push({ v: [rSub(b2, rMul(R(4), rMul(E.a, rAbs(E.c))))], why: `c = ${rStr(E.c)} is ${E.c.n < 0 ? 'negatief' : 'positief'}, het teken hoort bij c: 4${MD}${paren(E.a)}${MD}${paren(E.c)} = ${rStr(ac4)}.` });
+  return out.filter(m => !rEq(m.v[0], D)).filter((m, i, arr) => arr.findIndex(x => rEq(x.v[0], m.v[0])) === i);
+}
+function stepD(E, pts, note) {
+  const D = dOf(E), line = dLine(E, D), MIS = dMis(E, D), opts = pickOpts([D], MIS, v => rKey(v[0]));
+  return {
+    n: 'Discriminant', title: 'Bereken de discriminant D.', sub: `D = b${SQ} ${M} 4ac`, mode: 'typen', fields: ['D'], pts, exp: [D],
+    options: () => opts.map(o => ({ h: rStr(o.v[0]) })),
+    check(vals) {
+      const ok = rEq(vals[0], D), mis = ok ? null : MIS.find(m => rEq(m.v[0], vals[0]));
+      return { ok, pts: ok ? pts : 0, head: ok ? `Juist: ${line}.` : `Fout: jij gaf D = ${rStr(rDec(vals[0]))}. Juist is ${line}.`, why: ok ? note : (mis ? mis.why : `Reken eerst b${SQ} uit, daarna 4${MD}a${MD}c, en trek de resultaten af.`), lines: [line] };
+    },
+    choose(i) {
+      const o = opts[i], ok = o.why === null;
+      return { ok, pts: ok ? pts : 0, head: ok ? `Juist: ${line}.` : `Fout: jij koos D = ${rStr(o.v[0])}. Juist is ${line}.`, why: ok ? note : o.why, lines: [line] };
+    },
+  };
+}
+function stepCount(E, pts) {   // wat zegt het teken van D? (met de regel pas na de keuze)
+  const D = dOf(E), k = D.n > 0 ? 'two' : D.n === 0 ? 'one' : 'none';
+  const names = { two: 'Twee verschillende reële oplossingen', one: 'Één reële oplossing (een dubbele wortel)', none: 'Geen reële oplossingen' };
+  const opts = shuffle(['two', 'one', 'none']);
+  const rule = {
+    two: `D = ${rHTML(D)} > 0, dus √D is een reëel getal en x = (${M}b ± √D)/(2a) geeft twee verschillende wortels. De parabool snijdt de x-as in twee punten.`,
+    one: `D = 0, dus √D = 0 en x${'₁'} = x${'₂'} = ${M}b/(2a): precies één oplossing. De parabool raakt de x-as in haar top.`,
+    none: `D = ${rHTML(D)} < 0, dus √D is geen reëel getal: er is geen reële oplossing, V = ${EMPTY}. De parabool snijdt de x-as niet.`,
+  };
+  const lines = { two: [`D > 0 ${AR} twee reële oplossingen`], one: [`D = 0 ${AR} één reële oplossing`], none: [`D < 0 ${AR} geen reële oplossingen`, `V = ${EMPTY}`] };
+  const legend = () => { $('lg-par').innerHTML = `parabool<span class="long"> met functievoorschrift</span> f(x) = ${polyHTML(E)}`; };
+  return {
+    n: 'Aantal oplossingen', title: 'Hoeveel reële oplossingen heeft deze vergelijking?', sub: `Wat zegt het teken van D?`, mode: 'choice', pts,
+    options: () => opts.map(t => ({ h: names[t], fig: t })),
+    choose(i) {
+      const t = opts[i], ok = t === k;
+      return { ok, pts: ok ? pts : 0, head: ok ? `Juist: ${names[t].toLowerCase()}.` : `Fout: jij koos "${names[t].toLowerCase()}". Juist is: ${names[k].toLowerCase()}.`, why: rule[k], lines: lines[k],
+        reveal: () => { reveal(k === 'none' ? { par: true } : { par: true, dots: true }); legend(); } };
+    },
+  };
+}
+const COUNT_TXT = { two: 'twee reële oplossingen', one: 'één reële oplossing', none: 'geen reële oplossingen' };
+const kindOf = E => { const D = dOf(E); return D.n > 0 ? 'two' : D.n === 0 ? 'one' : 'none'; };
+const L4 = [
+  // D > 0
+  { a: 2, b: 5, c: -3 },                                                              // cursusvoorbeeld
+  { a: 4, b: -1, c: -6, given: '4x² − x + 3 = 9', pre: ['4x² − x + 3 = 9 ' + EQS + ' 4x² − x − 6 = 0'] },          // oefening 9c
+  { a: '-0,5', b: 3, c: -2 },                                                         // oefening 9f
+  { a: -1, b: -11, c: -9, given: '−x² − 11x − 4 = 5', pre: ['−x² − 11x − 4 = 5 ' + EQS + ' −x² − 11x − 9 = 0'] },   // oefening 9h
+  { a: 4, b: -12, c: 7, given: '4x² + 7 = 12x', pre: ['4x² + 7 = 12x ' + EQS + ' 4x² − 12x + 7 = 0'] },             // oefening 9i
+  { a: 11, b: -4, c: -3 }, { a: -2, b: -5, c: 6 }, { a: -2, b: -2, c: 18 },          // oefening 10 II, IV, V
+  { a: 1, b: -8, c: 4 }, { a: 7, b: 12, c: -4 }, { a: 1, b: -4, c: -5 },             // oefening 5g, 5f
+  // D = 0
+  { a: 9, b: -6, c: 1 }, { a: -25, b: -100, c: -100 }, { a: 4, b: 4, c: 1 }, { a: -4, b: 20, c: -25 }, { a: -4, b: 12, c: -9 }, { a: 1, b: 6, c: 9 }, { a: 9, b: 6, c: 1 },
+  // D < 0
+  { a: 3, b: -4, c: 6 }, { a: -3, b: 0, c: -7 }, { a: 3, b: '-4,2', c: '3,6' }, { a: -2, b: 5, c: -6 }, { a: 1, b: 2, c: 3 }, { a: 3, b: 3, c: 3 }, { a: 5, b: -2, c: 1 },
+];
+const mkE = it => ({ a: typeof it.a === 'string' ? D(it.a) : R(it.a), b: typeof it.b === 'string' ? D(it.b) : R(it.b), c: typeof it.c === 'string' ? D(it.c) : R(it.c) });
+const dNoteWF = k => k === 'two' ? `D > 0: er zijn twee verschillende wortels, x = (${M}b ± √D)/(2a).` : k === 'one' ? `D = 0: er is precies één wortel, x = ${M}b/(2a).` : `D < 0: √D is geen reëel getal, dus er is geen reële oplossing.`;
+function qL4(it) {
+  const E = mkE(it), sol = solve(E), std = polyHTML(E), k = kindOf(E), given = it.given || `${std} = 0`;
+  return { it, E, sol, given, si: 0, pre: it.pre || null, work: it.pre ? it.pre.slice() : [], showC: true,
+    steps: [stepABC(E, 2, () => `Je hebt a, b en c nodig in D = b${SQ} ${M} 4ac.`, false), stepD(E, 4, `D bepaalt hoeveel reële oplossingen de vergelijking heeft: D > 0 geeft twee, D = 0 één en D < 0 geen.`), stepCount(E, 4)],
+    answer: () => `${given} ${AR} D = ${rStr(dOf(E))} ${AR} ${COUNT_TXT[k]}` };
+}
+function genL4() {   // 10 vragen: 4 × D > 0, 3 × D = 0, 3 × D < 0
+  const by = k => pick(L4.filter(it => kindOf(mkE(it)) === k), k === 'two' ? 4 : 3);
+  return shuffle(['two', 'one', 'none'].flatMap(by).map(qL4));
+}
+
+// ---------- level 5: wortelformule ----------
+function wfMis(E, sol) {
+  const out = [], a = E.a, b = E.b, s = sol.s, twoA = rMul(R(2), a), nb = rNeg(b), m = v => v.slice().sort((p, q) => rNum(p) - rNum(q));
+  if (sol.kind === 'one') {
+    const x0 = sol.roots[0];
+    out.push({ v: [rNeg(x0)], why: `x = ${M}b/(2a): b = ${rStr(b)}, dus ${M}b = ${rStr(nb)}. Naar het andere lid verandert het teken.` });
+    out.push({ v: [rDiv(nb, a)], why: `Deel door 2a = ${rStr(twoA)}, niet door a = ${rStr(a)}.` });
+    out.push({ v: [R(0)], why: `D = 0 betekent dat x${'₁'} = x${'₂'} = ${M}b/(2a) = ${rHTML(x0)}, niet dat x = 0.` });
+    return out.filter(x => x.v[0] && !rEq(x.v[0], x0));
+  }
+  const [r1, r2] = sol.roots;
+  out.push({ v: [r1, r1], why: `Vergeet ± niet: (${M}b + √D)/(2a) en (${M}b ${M} √D)/(2a) geven twee verschillende wortels.` });
+  out.push({ v: m([rDiv(rSub(nb, s), a), rDiv(rAdd(nb, s), a)]), why: `Deel door 2a = ${rStr(twoA)}, niet door a = ${rStr(a)}.` });
+  out.push({ v: m([rDiv(rSub(b, s), twoA), rDiv(rAdd(b, s), twoA)]), why: `In de formule staat ${M}b: b = ${rStr(b)}, dus ${M}b = ${rStr(nb)}.` });
+  if (!rEq(s, sol.D)) out.push({ v: m([rDiv(rSub(nb, sol.D), twoA), rDiv(rAdd(nb, sol.D), twoA)]), why: `Neem de wortel uit D: √${rStr(sol.D)} = ${rStr(s)}, niet ${rStr(sol.D)}.` });
+  out.push({ v: m([rNeg(r1), rNeg(r2)]), why: `Controleer met de som van de wortels: x${'₁'} + x${'₂'} = ${M}b/a = ${rHTML(rDiv(nb, a))}. ${rHTML(rNeg(r1))} + ${paren(rNeg(r2))} = ${rHTML(rNeg(rDiv(nb, a)))}.` });
+  return out.filter(x => x.v.every(v => v));
+}
+function stepRootsWF(E, pts) {
+  const sol = solve(E), exp = sol.roots.slice(), one = sol.kind === 'one', MIS = wfMis(E, sol);
+  const opts = pickOpts(exp, MIS, pairKey);
+  const nb = rNeg(E.b), twoA = rMul(R(2), E.a), sub = sg => `(${rHTML(nb)} ${sg} ${rHTML(sol.s)})/${rHTML(twoA)}`;
+  const lines = one ? [`D = 0 ${AR} x = ${M}b/(2a)`, `x = ${rHTML(nb)}/${rHTML(twoA)} = ${rHTML(exp[0])}`, setHTML(exp)]
+    : [`D > 0 ${AR} x = (${M}b ± √D)/(2a)`, `x${'₁'} = ${sub(M)} = ${rHTML(exp[0])}`, `x${'₂'} = ${sub('+')} = ${rHTML(exp[1])}`, setHTML(exp)];
+  const generic = lines.slice(1).join(' · '), revealAll = () => { reveal({ par: true, dots: true, labels: true }); $('lg-par').innerHTML = `parabool<span class="long"> met functievoorschrift</span> f(x) = ${polyHTML(E)}`; };
+  const explain = vals => {
+    const hit = i => exp.some(r => rEq(r, vals[i]));
+    const mis = MIS.find(m => samePair(m.v, vals));
+    if (mis) return { why: mis.why, partial: false };
+    if (!one && hit(0) !== hit(1)) { const bad = hit(0) ? 1 : 0, good = exp.find(r => rEq(r, vals[1 - bad])); return { why: `${bad ? 'x₁' : 'x₂'} = ${rHTML(good)} is juist. ${bad ? 'x₂' : 'x₁'} = ${rStr(vals[bad])} is fout. ${generic}`, partial: true }; }
+    if (!one && rEq(vals[0], vals[1])) return { why: `Je gaf twee keer dezelfde wortel; D > 0 geeft twee verschillende. ${generic}`, partial: false };
+    return { why: `Vul in: x = (${M}b ± √D)/(2a) = ${one ? sub(M) : `(${rHTML(nb)} ± ${rHTML(sol.s)})/${rHTML(twoA)}`}. ${generic}`, partial: false };
+  };
+  const fmtV = vals => one ? rStr(vals[0]) : `${rStr(vals[0])} en ${rStr(vals[1])}`;
+  return {
+    n: 'Wortels', title: one ? 'Bereken de wortel met de wortelformule.' : 'Bereken de twee wortels met de wortelformule.', sub: one ? `x = ${M}b/(2a)` : `x = (${M}b ± √D)/(2a)`,
+    mode: 'typen', fields: one ? ['x'] : ['x₁', 'x₂'], pts, exp,
+    options: () => opts.map(o => ({ h: setHTML(o.v) })),
+    check(vals) {
+      const ok = one ? rEq(vals[0], exp[0]) : exp.every(r => vals.some(v => rEq(v, r))) && !rEq(vals[0], vals[1]);
+      const ex = ok ? null : explain(vals), got = ok ? pts : (!one && ex.partial ? Math.floor(pts / 2) : 0);
+      return { ok, pts: got, head: ok ? `Juist: ${setHTML(exp)}.` : (got ? `Half juist: jij gaf ${fmtV(vals)}.` : `Fout: jij gaf ${fmtV(vals)}.`), why: ok ? (one ? `Controleer: x = ${M}b/(2a) = ${rHTML(exp[0])}.` : `Controleer met de som: ${rHTML(exp[0])} + ${paren(exp[1])} = ${rHTML(rDiv(nb, E.a))} = ${M}b/a.`) : ex.why, lines, reveal: revealAll };
+    },
+    choose(i) {
+      const o = opts[i], ok = o.why === null, ex = ok ? null : explain(o.v);
+      return { ok, pts: ok ? pts : 0, head: ok ? `Juist: ${setHTML(exp)}.` : `Fout: jij koos ${setHTML(o.v)}.`, why: ok ? generic : ex.why, lines, reveal: revealAll };
+    },
+  };
+}
+const L5 = [
+  // D > 0, wortels rationaal
+  { a: 2, b: 5, c: -3 }, { a: 1, b: 1, c: -30 }, { a: 7, b: 12, c: -4 }, { a: 8, b: 6, c: -9, given: '−8x² − 6x + 9 = 0', pre: ['−8x² − 6x + 9 = 0 ' + EQS + ' 8x² + 6x − 9 = 0'] },
+  { a: 2, b: -7, c: 3 }, { a: 3, b: 5, c: -2 }, { a: 4, b: -4, c: -3 }, { a: 5, b: -13, c: 6 }, { a: 2, b: 3, c: -5 }, { a: 6, b: -5, c: -6 },
+  { a: 3, b: -2, c: -1 }, { a: 4, b: 4, c: -15 }, { a: 2, b: 9, c: -5 }, { a: 3, b: 7, c: 2 }, { a: 2, b: -5, c: -3, given: '−2x² + 5x + 3 = 0', pre: ['−2x² + 5x + 3 = 0 ' + EQS + ' 2x² − 5x − 3 = 0'] }, { a: 1, b: -4, c: -5 },
+  // D = 0
+  { a: 9, b: -6, c: 1 }, { a: 9, b: 6, c: 1 }, { a: 4, b: -20, c: 25, given: '−4x² + 20x − 25 = 0', pre: ['−4x² + 20x − 25 = 0 ' + EQS + ' 4x² − 20x + 25 = 0'] }, { a: 4, b: -12, c: 9, given: '−4x² + 12x − 9 = 0', pre: ['−4x² + 12x − 9 = 0 ' + EQS + ' 4x² − 12x + 9 = 0'] }, { a: 4, b: 4, c: 1 }, { a: 1, b: 6, c: 9 },
+  // D < 0
+  { a: 3, b: -4, c: 6 }, { a: 1, b: 2, c: 3 }, { a: 3, b: 3, c: 3 }, { a: 5, b: -2, c: 1 }, { a: 2, b: 1, c: 1 }, { a: -1, b: -3, c: -5 },
+];
+function qL5(it) {
+  const E = mkE(it), sol = solve(E), std = polyHTML(E), k = kindOf(E), given = it.given || `${std} = 0`;
+  return { it, E, sol, given, si: 0, pre: it.pre || null, work: it.pre ? it.pre.slice() : [], showC: true,
+    steps: [stepABC(E, 3, () => `Je vult ze zo in de wortelformule in.`, false), stepD(E, 3, dNoteWF(k)), k === 'none' ? stepCount(E, 4) : stepRootsWF(E, 4)],
+    answer: () => `${given} ${AR} ${setHTML(sol.roots)} (wortelformule)` };
+}
+function genL5() {   // 10 vragen: 5 × D > 0, 2 × D = 0, 2 × D < 0, 1 × overige
+  const by = k => pick(L5.filter(it => kindOf(mkE(it)) === k), k === 'two' ? 5 : 2);
+  const chosen = ['two', 'one', 'none'].flatMap(by);
+  return shuffle(chosen.concat(pick(L5.filter(it => !chosen.includes(it)), 1)).map(qL5));
+}
+
+// ---------- level 6: kortste methode ----------
+const M6 = { gf: 'Gemeenschappelijke factor afzonderen', vk: 'Verschil van twee kwadraten', mwd: 'Merkwaardige drieterm', sp: 'Som en product', wf: 'De wortelformule' };
+const WHY6 = {
+  gf: E => `c = 0: elke term bevat x. Je zonderdt de factor x af en stelt daarna elke factor nul: dat is korter dan de wortelformule.`,
+  vk: E => `Geen x-term (b = 0) en a en ${M}c zijn kwadraten: twee lineaire factoren, verder geen rekenwerk.`,
+  mwd: E => `De eerste en de laatste term zijn kwadraten en de middelste term is 2 ${MD} (wortel uit de eerste) ${MD} (wortel uit de laatste): één factor tweemaal, dus één wortel.`,
+  sp: E => `a = 1 en de wortels zijn gehele getallen: twee getallen met som ${M}b en product c zoeken is korter dan de wortelformule.`,
+  wf: E => `Geen van de drie ontbindingen past, en S = ${M}b/a en P = c/a zijn geen handige getallen om te raden: de wortelformule werkt altijd.`,
+};
+function NOT6(E, chosen, right, it) {
+  const coefs = [E.a, E.b, E.c].filter(r => r.n).map(rStr).join(', ');
+  switch (chosen) {
+    case 'gf': return `De coëfficiënten ${coefs} delen geen gemeenschappelijke factor.`;
+    case 'vk': return E.b.n ? `Er is een x-term (${lin(E.b, R(0))}): een verschil van twee kwadraten heeft geen middelste term.` : `c = ${rStr(E.c)} is niet negatief: dit is geen verschil van twee kwadraten.`;
+    case 'mwd': return `Kijk of de eerste en de laatste term kwadraten zijn en of de middelste term 2 ${MD} (wortel uit de eerste) ${MD} (wortel uit de laatste) is. Hier is dat niet zo.`;
+    case 'sp': return it.tn6 ? it.tn6 : (!rEq(E.a, R(1)) ? `Met a = ${rStr(E.a)} zijn S = ${M}b/a en P = c/a breuken: de twee getallen zijn niet zo vlug gevonden.` : `Kan, maar langer: met een ontbinding in factoren ben je hier sneller klaar.`);
+    case 'wf': return `Kan, maar langer: de wortelformule vraagt eerst D en daarna twee breuken. ${right === 'sp' ? 'Met som en product zie je de twee getallen vlug.' : 'Hier kan het met een ontbinding in factoren.'}`;
+  }
+}
+function stepMethod6(it, E, pts) {
+  const opts = shuffle(['gf', 'vk', 'mwd', 'sp', 'wf']);
+  return {
+    n: 'Kortste methode', title: 'Welke oplossingsmethode is hier het kortst?', sub: 'Doorloop de stappen 2, 3 en 4 van het stappenplan.', mode: 'choice', pts,
+    options: () => opts.map(m => ({ h: M6[m] })),
+    choose(i) {
+      const m = opts[i], ok = m === it.m;
+      return { ok, pts: ok ? pts : 0, head: ok ? `Juist: ${M6[m].toLowerCase()}.` : `Fout: jij koos ${M6[m].toLowerCase()}. Het kortst is ${M6[it.m].toLowerCase()}.`, why: ok ? WHY6[it.m](E) : `${NOT6(E, m, it.m, it)} ${WHY6[it.m](E)}`, lines: [] };
+    },
+  };
+}
+const L6 = [
+  L2[0], L2[1], L2[3], L2[2],                       // gemeenschappelijke factor: 3x² − x, 2x² − 7x, 5x² + 3x, 3x² + 6x
+  L2[7], L2[8], L2[9],                               // verschil van twee kwadraten: 4x² − 9, x² − 25, 9x² − 16
+  L2[13], L2[14], L2[16],                            // merkwaardige drieterm: 4x² − 12x + 9, x² + 6x + 9, x² − 10x + 25
+  { m: 'sp', a: rr(1), b: rr(6), c: rr(5) }, { m: 'sp', a: rr(1), b: rr(1), c: rr(-30) }, { m: 'sp', a: rr(1), b: rr(-7), c: rr(12) }, { m: 'sp', a: rr(1), b: rr(2), c: rr(-15) },
+  { m: 'wf', a: rr(2), b: rr(5), c: rr(-3) }, { m: 'wf', a: rr(7), b: rr(12), c: rr(-4) }, { m: 'wf', a: rr(6), b: rr(-5), c: rr(-6) }, { m: 'wf', a: rr(4), b: rr(-4), c: rr(-3) },
+  { m: 'wf', a: rr(3), b: rr(-4), c: rr(6), tn6: `Met som en product zoek je twee getallen met som 4/3 en product 2: die zijn er niet. De wortelformule (D berekenen) toont waarom.` }, { m: 'wf', a: rr(1), b: rr(2), c: rr(3), tn6: `Er zijn geen twee reële getallen met som ${M}2 en product 3. De wortelformule toont of er oplossingen zijn.` },
+  // eerst naar de standaardvorm
+  { m: 'gf', a: rr(1), b: rr(-5), c: R(0), given: 'x² = 5x', pre: ['x² = 5x ' + EQS + ' x² ' + M + ' 5x = 0'],
+    F: { k: R(1), f: [FX, [rr(1), rr(-5)]] }, wrong: [
+      { F: { k: R(1), f: [FX, [rr(1), rr(5)]] }, hint: 'Het minteken moet blijven.' },
+      { F: { k: R(1), f: [FX, [rr(5), rr(-1)]] }, hint: `x ${MD} 5x = 5x${SQ}: de coëfficiënt van x${SQ} is 1.` },
+      { F: { k: rr(5), f: [FX, [rr(1), rr(-1)]] }, hint: `x${SQ} heeft geen factor 5.` }],
+    wrongStd: [{ h: 'x² + 5x = 0', why: `Naar links brengen verandert het teken: ${M}5x, niet +5x.` }, { h: 'x² − 5x = 5x', why: 'Het rechterlid moet 0 worden: trek 5x af aan beide kanten.' }, { h: 'x = 5', why: `Je mag niet door x delen: x = 0 is ook een oplossing. Breng eerst alle termen naar links.` }] },
+  { ...L2[5], wrongStd: [{ h: '2x² + 3x − 2 = −2', why: 'Werk de haakjes uit en breng daarna ook −2 naar links: het rechterlid moet 0 worden.' }, { h: '2x² + 3x + 2 = 0', why: `${M}2 naar links brengen geeft ${M}2, niet +2.` }, { h: '2x² − x − 2 = −2', why: `Werk (2x ${M} 1)(x + 2) uit: 2x ${MD} 2 = 4x en ${M}1 ${MD} x = ${M}x, dus 3x.` }] },
+  { m: 'sp', a: rr(1), b: rr(3), c: rr(-18), given: '(3x − 1)(x + 1) − (x − 1)(2x + 1) = 18', pre: ['(3x − 1)(x + 1) − (x − 1)(2x + 1) = 18 ' + EQS + ' x² + 3x = 18', EQS + ' x² + 3x − 18 = 0'],
+    wrongStd: [{ h: 'x² + 3x + 18 = 0', why: '18 naar links brengen verandert van teken.' }, { h: 'x² + x − 18 = 0', why: `Werk de haakjes zorgvuldig uit: 3x ${M} x + x = 3x.` }, { h: '5x² + x − 18 = 0', why: `Trek de tweede haakjes uit: ${M}(2x${SQ} ${M} x ${M} 1) = ${M}2x${SQ} + x + 1.` }] },
+  { m: 'wf', a: rr(3), b: rr(16), c: rr(13), given: '(2x + 3)² − (x − 1)(x + 1) = −(4x + 3)', pre: ['(2x + 3)² − (x − 1)(x + 1) = −(4x + 3) ' + EQS + ' 3x² + 12x + 10 = −4x − 3', EQS + ' 3x² + 16x + 13 = 0'],
+    wrongStd: [{ h: '3x² + 12x + 10 = −4x − 3', why: 'De haakjes zijn juist uitgewerkt, maar nu moet ook −4x − 3 nog naar links.' }, { h: '3x² + 8x + 10 = 0', why: `12x + 4x = 16x, niet 8x.` }, { h: '3x² + 12x + 8 = −4x − 3', why: `(x ${M} 1)(x + 1) = x${SQ} ${M} 1; 9 + 1 = 10, niet 8.` }] },
+];
+function qL6(it) {
+  const E = { a: it.a, b: it.b, c: it.c }, sol = solve(E), std = polyHTML(E), given = it.given || `${std} = 0`, withStd = !!it.wrongStd;
+  const steps = [];
+  if (withStd) steps.push(stepStandard({ given, std, wrong: it.wrongStd, lines: it.pre, type: 'B', insight: `Nu staat de vergelijking in de vorm ax${SQ} + bx + c = 0 en kan je de kortste methode kiezen.` }, 2, false));
+  steps.push(stepMethod6(it, E, withStd ? 2 : 3));
+  if (['gf', 'vk', 'mwd'].includes(it.m)) steps.push(stepFactor2(it, E, withStd ? 2 : 3), stepNull(it, 2), stepRoots2(it, E, 2));
+  else if (it.m === 'sp') steps.push(stepSP(it, E, withStd ? 2 : 3), stepRoots3(it, E, 4));
+  else steps.push(stepABC(E, 1, () => 'Je vult ze zo in de wortelformule in.', false), stepD(E, 2, dNoteWF(sol.kind)), sol.kind === 'none' ? stepCount(E, withStd ? 3 : 4) : stepRootsWF(E, withStd ? 3 : 4));
+  return { it, E, sol, given, steps, si: 0, pre: null, work: [], showC: true, answer: () => `${given} ${AR} ${setHTML(sol.roots)} (${M6[it.m].toLowerCase()})` };
+}
+function genL6() {   // 10 vragen: twee per methode, waarvan telkens één met standaardvorm als die er is
+  return shuffle(['gf', 'vk', 'mwd', 'sp', 'wf'].flatMap(m => pick(L6.filter(it => it.m === m), 2)).map(qL6));
+}
+
+const LEVELS = [
+  { n: 1, name: 'Standaardvorm', desc: 'Zet elke vergelijking in de vorm ax² + bx + c = 0 en lees a, b en c af.', gen: genL1 },
+  { n: 2, name: 'Ontbinding in factoren', desc: 'Gemeenschappelijke factor, verschil van twee kwadraten of merkwaardige drieterm herkennen en de wortels aflezen.', gen: genL2 },
+  { n: 3, name: 'Som en product', desc: 'S = −b/a en P = c/a berekenen en de twee getallen met die som en dat product vinden.', gen: genL3 },
+  { n: 4, name: 'Discriminant', desc: 'D = b² − 4ac berekenen en uit het teken het aantal oplossingen afleiden.', gen: genL4 },
+  { n: 5, name: 'Wortelformule', desc: 'x = (−b ± √D)/(2a) toepassen en vereenvoudigen; D < 0 geeft V = ∅.', gen: genL5 },
+  { n: 6, name: 'Kortste methode', desc: 'Per vergelijking de kortste methode kiezen en zelf uitvoeren.', gen: genL6 },
+];
+renderStart();
+</script>
+</body>
+</html>
