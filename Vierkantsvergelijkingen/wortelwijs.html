@@ -13,6 +13,8 @@
   h1 { font-size: 1.6rem; margin: 6px 0 2px; letter-spacing:-0.01em; }
   a.home { display:inline-block; margin-top:8px; color:var(--rood); font-weight:700; font-size:.95rem; text-decoration:none; }
   a.home:hover, a.home:focus-visible { text-decoration:underline; }
+  .startbar { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:8px; }
+  .startbar a.home { margin-top:0; }
   h1 span { color:var(--rood); }
   h2 { margin:0 0 4px; font-size:1.25rem; }
   .sub { color:var(--mute); font-size:.95rem; margin:0 0 12px; }
@@ -109,7 +111,7 @@
 <body>
 <div class="wrap">
   <section id="s-start">
-    <a class="home" href="../index.html">← Alle spellen</a>
+    <div class="startbar"><a class="home" href="../index.html">← Alle spellen</a><a class="home" href="wortelwijs-hulpkaart.pdf" download target="_blank">Hulpkaart (pdf) ↓</a></div>
     <h1>Wortel<span>wijs</span></h1>
     <p class="sub">Vierkantsvergelijkingen oplossen in vier stappen · 4e jaar</p>
     <div class="card" style="margin-bottom:12px">Elke vergelijking los je op <b>in stappen</b>, zoals in het stappenplan van de cursus. Wat je moet berekenen, reken je eerst op je kladblad; daarna kies of tik je het antwoord. Na elke stap krijg je uitleg, groeit de uitwerking naast de vergelijking en toont de parabool wat je net deed. Een reeks telt 10 vragen.</div>

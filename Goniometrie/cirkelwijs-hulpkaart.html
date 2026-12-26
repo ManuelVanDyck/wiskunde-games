@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Cirkelwijs — hulpkaart</title>
+<style>
+@page { size: A4 portrait; margin: 0; }
+html, body { margin: 0; }
+.page { width: 210mm; height: 297mm; padding: 8mm 10.5mm 6mm; box-sizing: border-box; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #1f2937; font-size: 9pt; line-height: 1.33; print-color-adjust: exact; -webkit-print-color-adjust: exact; overflow: hidden; position: relative; background: #fff;
+  display: flex; flex-direction: column; gap: 1.9mm; }
+header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e53013; padding-bottom: 1.3mm; }
+h1 { font-size: 23pt; margin: 0; letter-spacing: -0.01em; line-height: 1.05; } h1 span { color: #e53013; }
+.sub { margin: .8mm 0 0; color: #6b7280; font-size: 10pt; }
+.tag { background: #fee4cc; color: #e53013; font-weight: 700; border-radius: 99px; padding: 1.1mm 3.4mm; font-size: 9pt; white-space: nowrap; }
+.steps { display: flex; gap: 1.8mm; align-items: center; font-size: 8.4pt; font-weight: 700; color: #4c8077; }
+.steps b { flex: none; width: 4.5mm; height: 4.5mm; border-radius: 50%; background: #fee4cc; color: #e53013; font-size: 8.4pt; display: inline-grid; place-items: center; }
+.steps span { white-space: nowrap; } .steps i { flex: 1; height: 1.3px; background: #cbd5e1; min-width: 1.5mm; }
+.c { border: 1px solid #e5e7eb; border-radius: 2.2mm; padding: 1.8mm 2.6mm 2mm; }
+.col { display: flex; flex-direction: column; gap: 2.1mm; }
+h2 { font-size: 10.3pt; margin: 0 0 1mm; display: flex; align-items: center; gap: 1.8mm; line-height: 1.2; }
+h2 .n { flex: none; width: 5.4mm; height: 5.4mm; border-radius: 50%; background: #fee4cc; color: #e53013; font-weight: 800; font-size: 9pt; display: inline-grid; place-items: center; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2.1mm; } .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.1mm; }
+.g48 { display: grid; grid-template-columns: 48fr 52fr; gap: 2.1mm; } .g45 { display: grid; grid-template-columns: 45fr 55fr; gap: 2.1mm; } .g55 { display: grid; grid-template-columns: 55fr 45fr; gap: 2.1mm; }
+p { margin: 0 0 .8mm; } ul { margin: 0 0 .6mm; padding-left: 4mm; } li { margin: 0 0 .35mm; }
+table { border-collapse: collapse; width: 100%; font-size: 8.5pt; } th, td { border: 1px solid #e5e7eb; padding: .5mm 1.2mm; text-align: center; vertical-align: middle; }
+th { background: #f8fafc; font-weight: 700; } td.l, th.l { text-align: left; }
+table.kv td:first-child { text-align: left; width: 44%; }
+table.st td, table.st th { padding: .5mm .7mm; }
+.fr { display: inline-block; vertical-align: middle; text-align: center; font-size: .84em; line-height: 1.15; margin: 0 .1em; } .fr i { display: block; font-style: normal; padding: 0 .28em; }
+.fr i:first-child { border-bottom: 1px solid currentColor; }
+.sq { white-space: nowrap; } .sq .rad { border-top: 1px solid currentColor; padding: 0 .14em; }
+.res { color: #4c8077; font-weight: 700; } .ex { background: #fee4cc; border-radius: 1.5mm; padding: .9mm 2mm; margin: 0 0 .9mm; }
+.note { background: #f8fafc; border-left: 3px solid #f7931e; padding: .9mm 2mm; margin-top: .9mm; }
+.cap { font-size: 8pt; color: #6b7280; text-align: center; margin: .3mm 0 0; line-height: 1.25; }
+figure { margin: 0; } svg { display: block; }
+footer { margin-top: auto; color: #6b7280; font-size: 8pt; border-top: 1px solid #e5e7eb; padding-top: 1.2mm; display: flex; justify-content: space-between; gap: 4mm; }
+footer b { color: #1f2937; }
+</style>
+</head>
+<body>
+<div class="page">
+<header><div><h1>Cirkel<span>wijs</span></h1><p class="sub">De goniometrische cirkel</p></div><div class="tag">Hulpkaart · 4e jaar</div></header>
+<div class="steps"><b>1</b><span>Beeldpunt</span><i></i><b>2</b><span>Draaien</span><i></i><b>3</b><span>Sinus & cosinus</span><i></i><b>4</b><span>Tangenslijn</span><i></i><b>5</b><span>Spiegels</span><i></i><b>6</b><span>Herleiden</span></div><div class="g48"><div class="col">
+<section class="c"><figure><svg viewBox="0 0 520 296" xmlns="http://www.w3.org/2000/svg" width="100%"><line x1="8" y1="148" x2="516" y2="148" stroke="#9ca3af" stroke-width="1.3"/><path d="M520 148 l-8 -3.6 v7.2 z" fill="#9ca3af"/><line x1="245" y1="292" x2="245" y2="4" stroke="#9ca3af" stroke-width="1.3"/><path d="M245 0 l-3.6 8 h7.2 z" fill="#9ca3af"/><text x="517" y="141" text-anchor="end" font-size="12" font-weight="700" fill="#6b7280">x</text><text x="251" y="13" text-anchor="start" font-size="12" font-weight="700" fill="#6b7280">y</text><text x="240" y="162" text-anchor="end" font-size="11" fill="#6b7280">O</text><text x="240" y="21" text-anchor="end" font-size="11" fill="#6b7280">1</text><text x="240" y="286" text-anchor="end" font-size="11" fill="#6b7280">−1</text><text x="118" y="162" text-anchor="end" font-size="11" fill="#6b7280">−1</text><circle cx="245" cy="148" r="122" fill="none" stroke="#e53013" stroke-width="2.4"/><text x="279.0" y="124.0" text-anchor="middle" font-size="11" font-weight="700" fill="#6b7280">I</text><text x="228.0" y="112.0" text-anchor="middle" font-size="11" font-weight="700" fill="#6b7280">II</text><text x="215.0" y="182.0" text-anchor="middle" font-size="11" font-weight="700" fill="#6b7280">III</text><text x="267.0" y="192.0" text-anchor="middle" font-size="11" font-weight="700" fill="#6b7280">IV</text><path d="M311.0 148.0 A66 66 0 0 0 194.4 105.6" fill="none" stroke="#f7931e" stroke-width="2.2"/><path d="M188.7 112.5 L192.7 101.5 L198.8 106.6 z" fill="#f7931e"/><text x="273.4" y="74.0" text-anchor="middle" font-size="14" font-style="italic" font-weight="700" fill="#f7931e">α</text><line x1="245" y1="148" x2="151.5" y2="69.6" stroke="#1f2937" stroke-width="1.5"/><line x1="151.5" y1="69.6" x2="151.5" y2="148" stroke="#6b7280" stroke-width="1" stroke-dasharray="4 3"/><line x1="151.5" y1="69.6" x2="245" y2="69.6" stroke="#6b7280" stroke-width="1" stroke-dasharray="4 3"/><line x1="245" y1="148" x2="151.5" y2="148" stroke="#4c8077" stroke-width="5"/><line x1="151.5" y1="148" x2="151.5" y2="69.6" stroke="#4c8077" stroke-width="5"/><text x="198.3" y="163" text-anchor="middle" font-size="12" font-weight="700" fill="#4c8077">cos α</text><text x="158.5" y="134.0" text-anchor="start" font-size="12" font-weight="700" fill="#4c8077">sin α</text><line x1="367" y1="6" x2="367" y2="300" stroke="#f7931e" stroke-width="2.2"/><text x="360" y="18" text-anchor="end" font-size="11" font-weight="700" fill="#f7931e">raaklijn</text><text x="360" y="162" text-anchor="end" font-size="11" font-weight="700" fill="#f7931e">E(1; 0)</text><line x1="245" y1="148" x2="367" y2="250.4" stroke="#6b7280" stroke-width="1" stroke-dasharray="4 3"/><circle cx="367" cy="250.4" r="4.5" fill="#f7931e" stroke="#fff" stroke-width="1.5"/><text x="376" y="254.4" text-anchor="start" font-size="12" font-weight="700" fill="#f7931e">P(1; tan α)</text><circle cx="151.5" cy="69.6" r="5" fill="#e53013" stroke="#fff" stroke-width="1.5"/><text x="143.5" y="73.6" text-anchor="end" font-size="12" font-weight="700" fill="#e53013">M(cos α; sin α)</text></svg><p class="cap">Beeldpunt M van α (straal 1, middelpunt O); draaien vanaf E(1; 0), tegenwijzerzin positief</p></figure></section>
+<section class="c"><h2><span class="n">3</span>Bijzondere hoeken</h2>
+<table><tr><th>α</th><th>0°</th><th>30°</th><th>45°</th><th>60°</th><th>90°</th><th>180°</th><th>270°</th></tr>
+<tr><th>sin α</th><td>0</td><td><span class="fr"><i>1</i><i>2</i></span></td><td><span class="fr"><i><span class="sq">√<span class="rad">2</span></span></i><i>2</i></span></td><td><span class="fr"><i><span class="sq">√<span class="rad">3</span></span></i><i>2</i></span></td><td>1</td><td>0</td><td>−1</td></tr>
+<tr><th>cos α</th><td>1</td><td><span class="fr"><i><span class="sq">√<span class="rad">3</span></span></i><i>2</i></span></td><td><span class="fr"><i><span class="sq">√<span class="rad">2</span></span></i><i>2</i></span></td><td><span class="fr"><i>1</i><i>2</i></span></td><td>0</td><td>−1</td><td>0</td></tr>
+<tr><th>tan α</th><td>0</td><td><span class="fr"><i><span class="sq">√<span class="rad">3</span></span></i><i>3</i></span></td><td>1</td><td><span class="sq">√<span class="rad">3</span></span></td><td>—</td><td>0</td><td>—</td></tr></table>
+<p class="cap" style="text-align:left; margin-top:.6mm">Grondformule: sin<sup>2</sup> α + cos<sup>2</sup> α = 1 en −1 ≤ sin α ≤ 1, −1 ≤ cos α ≤ 1.</p></section>
+</div>
+<div class="col">
+<section class="c"><h2><span class="n">1</span>Beeldpunt: M(cos α; sin α)</h2>
+<div class="grid2" style="gap:3mm"><div><p style="margin:0">Elke hoek α heeft precies één beeldpunt M op de goniometrische cirkel. <b>cos α</b> = eerste coördinaatgetal van M, af te lezen op de <b>x-as</b>; <b>sin α</b> = tweede coördinaatgetal, op de <b>y-as</b>.</p></div>
+<table><tr><th class="l">kwadrant</th><th>I</th><th>II</th><th>III</th><th>IV</th></tr>
+<tr><th class="l">sin α</th><td>+</td><td>+</td><td>−</td><td>−</td></tr>
+<tr><th class="l">cos α</th><td>+</td><td>−</td><td>−</td><td>+</td></tr>
+<tr><th class="l">tan α</th><td>+</td><td>−</td><td>+</td><td>−</td></tr></table></div></section>
+<section class="c"><h2><span class="n">2</span>Draaien maar: grote en negatieve hoeken</h2>
+<p>α + k · 360° (k ∈ ℤ) heeft steeds hetzelfde beeldpunt: trek 360° af of tel 360° op tot de hoek in ]0°; 360°[ ligt. De <b>hoofdwaarde</b> is de waarde in ]−180°; 180°].</p>
+<p class="ex" style="margin:0">495° = 135° + 360° → zelfde beeldpunt als 135° &nbsp;·&nbsp; −90° = 270°</p></section>
+<section class="c"><h2><span class="n">4</span>Tangenslijn</h2>
+<p>De raaklijn in E(1; 0) snijdt de rechte OM in <b>P(1; tan α)</b>: tan α is het tweede coördinaatgetal van P en de rico van de rechte OM.</p>
+<p style="margin:0">tan α = <span class="fr"><i>sin α</i><i>cos α</i></span> &nbsp;&nbsp; cot α = <span class="fr"><i>cos α</i><i>sin α</i></span> <span style="color:#6b7280">(raaklijn in (0; 1))</span><br>tan α bestaat niet voor 90° + k · 180° (M op de y-as); tan heeft periode 180°.</p></section>
+</div></div>
+
+<section class="c"><div class="g55"><div>
+<h2><span class="n">5</span>Spiegels: verwante hoeken</h2>
+<p>Verwante hoeken zijn spiegelingen van het beeldpunt; bij 90° ± α wisselen sin en cos van naam.</p>
+<table style="margin-top:.6mm"><tr><th class="l">hoek</th><th class="l">spiegeling om</th><th>sin</th><th>cos</th><th>tan</th></tr>
+<tr><td class="l">−α <span style="color:#6b7280">tegengesteld</span></td><td class="l">x-as</td><td>−sin α</td><td>cos α</td><td>−tan α</td></tr>
+<tr><td class="l">180° − α <span style="color:#6b7280">supplementair</span></td><td class="l">y-as</td><td>sin α</td><td>−cos α</td><td>−tan α</td></tr>
+<tr><td class="l">180° + α <span style="color:#6b7280">antisupplementair</span></td><td class="l">het punt O</td><td>−sin α</td><td>−cos α</td><td>tan α</td></tr>
+<tr><td class="l">90° − α <span style="color:#6b7280">complementair</span></td><td class="l">de rechte y = x</td><td>cos α</td><td>sin α</td><td>cot α</td></tr>
+<tr><td class="l">90° + α <span style="color:#6b7280">anticomplementair</span></td><td class="l">de rechte y = −x</td><td>cos α</td><td>−sin α</td><td>−cot α</td></tr></table></div>
+<div><figure><svg viewBox="0 0 560 222" xmlns="http://www.w3.org/2000/svg" width="100%"><line x1="10" y1="112" x2="550" y2="112" stroke="#9ca3af" stroke-width="1.1"/><line x1="280" y1="8" x2="280" y2="214" stroke="#9ca3af" stroke-width="1.1"/><line x1="229.16" y1="162.84" x2="330.84" y2="61.160000000000004" stroke="#e5e7eb" stroke-width="1.4" stroke-dasharray="5 4"/><line x1="229.16" y1="61.160000000000004" x2="330.84" y2="162.84" stroke="#e5e7eb" stroke-width="1.4" stroke-dasharray="5 4"/><text x="350.0" y="45.0" text-anchor="middle" font-size="9.5" fill="#6b7280">y = x</text><text x="210.0" y="45.0" text-anchor="middle" font-size="9.5" fill="#6b7280">y = −x</text><text x="550" y="107" text-anchor="end" font-size="11" font-weight="700" fill="#6b7280">x</text><text x="285" y="14" text-anchor="start" font-size="11" font-weight="700" fill="#6b7280">y</text><circle cx="280" cy="112" r="82" fill="none" stroke="#e53013" stroke-width="2.2"/><line x1="280" y1="112" x2="351.0" y2="71.0" stroke="#e53013" stroke-width="1" stroke-opacity=".45"/><circle cx="351.0" cy="71.0" r="4.5" fill="#e53013" stroke="#fff" stroke-width="1.5"/><text x="364.9" y="67.0" text-anchor="start" font-size="11.5" font-weight="700" fill="#e53013">α</text><line x1="280" y1="112" x2="321.0" y2="41.0" stroke="#f7931e" stroke-width="1" stroke-opacity=".45"/><circle cx="321.0" cy="41.0" r="4.5" fill="#f7931e" stroke="#fff" stroke-width="1.5"/><text x="329.0" y="31.1" text-anchor="middle" font-size="11.5" font-weight="700" fill="#f7931e">90° − α</text><line x1="280" y1="112" x2="239.0" y2="41.0" stroke="#f7931e" stroke-width="1" stroke-opacity=".45"/><circle cx="239.0" cy="41.0" r="4.5" fill="#f7931e" stroke="#fff" stroke-width="1.5"/><text x="231.0" y="31.1" text-anchor="middle" font-size="11.5" font-weight="700" fill="#f7931e">90° + α</text><line x1="280" y1="112" x2="209.0" y2="71.0" stroke="#f7931e" stroke-width="1" stroke-opacity=".45"/><circle cx="209.0" cy="71.0" r="4.5" fill="#f7931e" stroke="#fff" stroke-width="1.5"/><text x="195.1" y="67.0" text-anchor="end" font-size="11.5" font-weight="700" fill="#f7931e">180° − α</text><line x1="280" y1="112" x2="209.0" y2="153.0" stroke="#f7931e" stroke-width="1" stroke-opacity=".45"/><circle cx="209.0" cy="153.0" r="4.5" fill="#f7931e" stroke="#fff" stroke-width="1.5"/><text x="195.1" y="165.0" text-anchor="end" font-size="11.5" font-weight="700" fill="#f7931e">180° + α</text><line x1="280" y1="112" x2="351.0" y2="153.0" stroke="#f7931e" stroke-width="1" stroke-opacity=".45"/><circle cx="351.0" cy="153.0" r="4.5" fill="#f7931e" stroke="#fff" stroke-width="1.5"/><text x="364.9" y="165.0" text-anchor="start" font-size="11.5" font-weight="700" fill="#f7931e">−α</text></svg><p class="cap">De vijf verwante hoeken van α (hier α = 30°)</p></figure></div></div></section>
+
+<section class="c"><div class="grid2"><div>
+<h2><span class="n">6</span>Herleiden naar het eerste kwadrant, in drie stappen</h2>
+<ul><li><b>Grote of negatieve hoek</b> → hoek in ]0°; 360°[ (of ]−180°; 180°]): k · 360° aftrekken of optellen.</li>
+<li><b>Verwante hoek</b> → scherpe hoek β: schrijf de hoek als 180° ± β, −β of 90° ± β.</li>
+<li><b>Goniometrisch getal van β</b>, met het teken van het kwadrant van de oorspronkelijke hoek.</li></ul></div>
+<div class="ex" style="margin:0">sin 210° = sin(180° + 30°) = −sin 30° = −<span class="fr"><i>1</i><i>2</i></span><br>cos 495° = cos 135° = cos(180° − 45°) = −cos 45° = −<span class="fr"><i><span class="sq">√<span class="rad">2</span></span></i><i>2</i></span><br>tan(−60°) = −tan 60° = −<span class="sq">√<span class="rad">3</span></span></div></div></section>
+
+<section class="c"><p style="margin:0"><b>Twee beeldpunten per waarde:</b> sin α = a → α en 180° −α &nbsp;·&nbsp; cos α = a → α en −α &nbsp;·&nbsp; tan α = a → α en 180° + α &nbsp;·&nbsp; telkens + k · 360° (tangens + k · 180°).</p></section>
+<footer><span>Notatie: <b>⇔</b> is equivalent met · <b>v</b> = of · <b>V</b> = oplossingenverzameling · − is het minteken</span><span>Oefen met de spellen op <b>manuelvandyck.github.io/wiskunde-games</b></span></footer>
+</div>
+</body>
+</html>

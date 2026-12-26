@@ -3,3 +3,5 @@
 
 # Handboeken en cursussen (auteursrecht) niet in deze repo
 *.pdf
+# ... maar de eigen hulpkaarten wel
+!*-hulpkaart.pdf

@@ -13,6 +13,8 @@
   h1 { font-size: 1.6rem; margin: 6px 0 2px; letter-spacing:-0.01em; }
   a.home { display:inline-block; margin-top:8px; color:var(--rood); font-weight:700; font-size:.95rem; text-decoration:none; }
   a.home:hover, a.home:focus-visible { text-decoration:underline; }
+  .startbar { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:8px; }
+  .startbar a.home { margin-top:0; }
   .top a.home { margin-top:0; padding:6px 12px 6px 0; }
   @media (max-width: 859px) { .top a.home .long { display:none; } .top a.home { font-size:1.15rem; } }
   h1 span { color:var(--rood); }
@@ -87,7 +89,7 @@
 <body>
 <div class="wrap">
   <section id="s-start">
-    <a class="home" href="../index.html">← Alle spellen</a>
+    <div class="startbar"><a class="home" href="../index.html">← Alle spellen</a><a class="home" href="cirkelwijs-hulpkaart.pdf" download target="_blank">Hulpkaart (pdf) ↓</a></div>
     <h1>Cirkel<span>wijs</span></h1>
     <p class="sub">Goniometrische getallen op de goniometrische cirkel · 4e jaar</p>
     <div class="card" style="margin-bottom:12px">Elk antwoord geef je met een <b>tik op de cirkel</b>. Na elke tik zie je de tekening met de uitleg. Een ronde telt 10 vragen; hoe dichter bij de juiste plaats, hoe meer punten.</div>

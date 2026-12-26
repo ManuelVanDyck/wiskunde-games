@@ -14,7 +14,7 @@ Interactieve HTML-spellen voor de wiskundeles (4e secundair): Cirkelwijs (goniom
 
 ## Cirkelwijs
 
-Open `Goniometrie/cirkelwijs.html` in een browser. Zes levels van telkens tien vragen, elk level los te kiezen:
+Open `Goniometrie/cirkelwijs.html` in een browser. Hulpkaart met de oplossingsmethode (pdf, A4): [`Goniometrie/cirkelwijs-hulpkaart.pdf`](Goniometrie/cirkelwijs-hulpkaart.pdf), ook te downloaden op het startscherm van het spel. Zes levels van telkens tien vragen, elk level los te kiezen:
 
 1. **Beeldpunt**: waar ligt het beeldpunt van een hoek tussen 0° en 360°?
 2. **Draaien maar**: negatieve hoeken en meer dan één draai (hoofdwaarde).
@@ -29,7 +29,7 @@ De opbouw volgt hoofdstuk 1 van de cursus goniometrie (VBTL 4 D5, meetkunde). Ha
 
 ## Wortelwijs
 
-Open `Vierkantsvergelijkingen/wortelwijs.html` in een browser. Zes levels van telkens tien vragen, elk level los te kiezen:
+Open `Vierkantsvergelijkingen/wortelwijs.html` in een browser. Hulpkaart met de oplossingsmethode (pdf, A4): [`Vierkantsvergelijkingen/wortelwijs-hulpkaart.pdf`](Vierkantsvergelijkingen/wortelwijs-hulpkaart.pdf), ook te downloaden op het startscherm van het spel. Zes levels van telkens tien vragen, elk level los te kiezen:
 
 1. **Standaardvorm**: elke vergelijking in de vorm ax² + bx + c = 0 zetten en a, b en c aflezen.
 2. **Ontbinding in factoren**: gemeenschappelijke factor, verschil van twee kwadraten of merkwaardige drieterm herkennen, het nulproduct schrijven en de wortels berekenen.
@@ -44,7 +44,7 @@ De opbouw volgt het stappenplan en de oefeningen uit het hoofdstuk tweedegraadsv
 
 ## Tekenwijs
 
-Open `Tweedegraadsongelijkheden/tekenwijs.html` in een browser. Zes levels van telkens tien vragen, elk level los te kiezen:
+Open `Tweedegraadsongelijkheden/tekenwijs.html` in een browser. Hulpkaart met de oplossingsmethode (pdf, A4): [`Tweedegraadsongelijkheden/tekenwijs-hulpkaart.pdf`](Tweedegraadsongelijkheden/tekenwijs-hulpkaart.pdf), ook te downloaden op het startscherm van het spel. Zes levels van telkens tien vragen, elk level los te kiezen:
 
 1. **Tekenverloop**: nulwaarden bepalen (D < 0, D = 0, D > 0) en de tekens van f in de tekentabel zetten.
 2. **Herleiden tot nul**: haakjes, termen aan beide kanten en kommagetallen naar het linkerlid brengen; daarna a, b en c aflezen.
