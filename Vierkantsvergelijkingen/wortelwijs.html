@@ -57,7 +57,8 @@
   .legend { display:flex; gap:14px; font-size:.82rem; color:var(--mute); margin-top:8px; flex-wrap:wrap; }
   .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:middle; }
   .legend i.dash { width:14px; height:0; border-top:2px dashed #6b7280; border-radius:0; vertical-align:middle; }
-  @media (max-width: 859px) { .legend .long { display:none; } }
+  @media (max-width: 859px) { .legend .long, .top a.home .long { display:none; } .top a.home { font-size:1.15rem; } .top .name { display:none; } }
+  .top a.home { margin-top:0; padding:6px 12px 6px 0; }
   /* antwoordzone */
   .ans { margin-top:8px; }
   .fields { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
@@ -118,6 +119,7 @@
 
   <section id="s-play" class="hidden">
     <div class="top">
+      <a class="home" href="../index.html" aria-label="Alle spellen">←<span class="long"> Alle spellen</span></a>
       <span class="name" id="pname"></span>
       <span class="stats"><span id="tclock" class="tc hidden">0:00</span><span>Vraag <b id="idx">1</b>/10</span><span>Score <b id="score">0</b></span><span>Reeks <b id="streak">0</b></span></span>
       <button class="btn sec" id="stop">Stop</button>

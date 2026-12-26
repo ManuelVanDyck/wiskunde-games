@@ -13,6 +13,8 @@
   h1 { font-size: 1.6rem; margin: 6px 0 2px; letter-spacing:-0.01em; }
   a.home { display:inline-block; margin-top:8px; color:var(--rood); font-weight:700; font-size:.95rem; text-decoration:none; }
   a.home:hover, a.home:focus-visible { text-decoration:underline; }
+  .top a.home { margin-top:0; padding:6px 12px 6px 0; }
+  @media (max-width: 859px) { .top a.home { font-size:1.15rem; } }
   h1 span { color:var(--rood); }
   h2 { margin:0 0 4px; font-size:1.25rem; }
   .sub { color:var(--mute); font-size:.95rem; margin:0 0 12px; }
@@ -141,6 +143,7 @@
 
   <section id="s-play" class="hidden">
     <div class="top">
+      <a class="home" href="../index.html" aria-label="Alle spellen">←<span class="long"> Alle spellen</span></a>
       <span class="name" id="pname"></span>
       <span class="stats"><span id="tclock" class="tc hidden">0:00</span><span>Vraag <b id="idx">1</b>/10</span><span>Score <b id="score">0</b></span><span>Reeks <b id="streak">0</b></span></span>
       <button class="btn sec" id="stop">Stop</button>
