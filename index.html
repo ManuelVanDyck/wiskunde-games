@@ -20,8 +20,12 @@
   .topic > p { color:var(--mute); margin: 0 0 14px; }
   .topic { margin-bottom: 34px; }
   .games { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:14px; }
-  .card { display:flex; gap:24px; align-items:center; background:#fff; border:1.5px solid var(--lijn); border-radius:16px; padding:20px; color:inherit; text-decoration:none; transition: transform .12s, border-color .12s; }
-  .card:hover, .card:focus-visible { transform: translateY(-2px); border-color:var(--rood); outline:none; }
+  .card { position:relative; display:flex; gap:24px; align-items:center; background:#fff; border:1.5px solid var(--lijn); border-radius:16px; padding:20px; color:inherit; transition: transform .12s, border-color .12s; }
+  .card:hover, .card:focus-within { transform: translateY(-2px); border-color:var(--rood); }
+  .card .btn::after { content:""; position:absolute; inset:0; border-radius:16px; }   /* hele kaart klikbaar */
+  .cardlinks { display:flex; align-items:center; flex-wrap:wrap; gap:6px 16px; }
+  .card .pdf { position:relative; z-index:1; color:var(--groen); font-weight:700; font-size:.93rem; text-decoration:none; white-space:nowrap; }
+  .card .pdf:hover, .card .pdf:focus-visible { text-decoration:underline; }
   .card svg { flex:none; width:clamp(96px, 14vw, 140px); height:auto; aspect-ratio:1; }
   .card > div { min-width:0; max-width:36em; }
   .card h3 { margin:0; font-size:1.35rem; line-height:1.25; }
@@ -31,6 +35,7 @@
   .lv li { display:flex; align-items:center; gap:6px; white-space:nowrap; }
   .lv i { width:20px; height:20px; border-radius:50%; background:var(--creme); color:var(--rood); font-weight:800; font-style:normal; font-size:.74rem; display:grid; place-items:center; }
   .btn { display:inline-block; font-weight:700; border-radius:12px; padding:9px 18px; background:var(--rood); color:#fff; font-size:.95rem; }
+  .card .btn:focus-visible { outline:2px solid var(--rood); outline-offset:2px; }
   .card:hover .btn { background:#c9260e; }
   .how { background:#fff; border:1px solid var(--lijn); border-radius:16px; padding:14px 18px; font-size:.95rem; margin: 0 0 28px; }
   .how b { color:var(--rood); }
@@ -58,7 +63,7 @@
       <h2 id="t-goniometrie">Goniometrie</h2>
       <p>Goniometrische getallen en verwante hoeken op de goniometrische cirkel.</p>
       <div class="games">
-        <a class="card" href="Goniometrie/cirkelwijs.html">
+        <div class="card">
           <svg viewBox="-62 -62 124 124" aria-hidden="true" focusable="false">
             <line x1="-55" y1="0" x2="55" y2="0" stroke="#cbd5e1" stroke-width="1.5"/>
             <line x1="0" y1="-55" x2="0" y2="55" stroke="#cbd5e1" stroke-width="1.5"/>
@@ -80,16 +85,16 @@
               <li><i>5</i>Spiegels</li>
               <li><i>6</i>Herleiden</li>
             </ol>
-            <span class="btn">Speel Cirkelwijs</span>
+            <div class="cardlinks"><a class="btn" href="Goniometrie/cirkelwijs.html">Speel Cirkelwijs</a><a class="pdf" href="Goniometrie/cirkelwijs-hulpkaart.pdf" download>Hulpkaart (pdf) ↓</a></div>
           </div>
-        </a>
+        </div>
       </div>
     </section>
     <section class="topic" aria-labelledby="t-vergelijkingen">
       <h2 id="t-vergelijkingen">Tweedegraadsfuncties</h2>
       <p>Tweedegraadsvergelijkingen en -ongelijkheden oplossen langs de methode van de cursus.</p>
       <div class="games">
-        <a class="card" href="Vierkantsvergelijkingen/wortelwijs.html">
+        <div class="card">
           <svg viewBox="-62 -62 124 124" aria-hidden="true" focusable="false">
             <line x1="-55" y1="22" x2="55" y2="22" stroke="#cbd5e1" stroke-width="1.5"/>
             <line x1="0" y1="-55" x2="0" y2="55" stroke="#cbd5e1" stroke-width="1.5"/>
@@ -109,10 +114,10 @@
               <li><i>5</i>Wortelformule</li>
               <li><i>6</i>Kortste methode</li>
             </ol>
-            <span class="btn">Speel Wortelwijs</span>
+            <div class="cardlinks"><a class="btn" href="Vierkantsvergelijkingen/wortelwijs.html">Speel Wortelwijs</a><a class="pdf" href="Vierkantsvergelijkingen/wortelwijs-hulpkaart.pdf" download>Hulpkaart (pdf) ↓</a></div>
           </div>
-        </a>
-        <a class="card" href="Tweedegraadsongelijkheden/tekenwijs.html">
+        </div>
+        <div class="card">
           <svg viewBox="-62 -62 124 124" aria-hidden="true" focusable="false">
             <line x1="-55" y1="8" x2="55" y2="8" stroke="#cbd5e1" stroke-width="1.5"/>
             <line x1="0" y1="-55" x2="0" y2="55" stroke="#cbd5e1" stroke-width="1.5"/>
@@ -138,9 +143,9 @@
               <li><i>5</i>Product van factoren</li>
               <li><i>6</i>Toepassingen</li>
             </ol>
-            <span class="btn">Speel Tekenwijs</span>
+            <div class="cardlinks"><a class="btn" href="Tweedegraadsongelijkheden/tekenwijs.html">Speel Tekenwijs</a><a class="pdf" href="Tweedegraadsongelijkheden/tekenwijs-hulpkaart.pdf" download>Hulpkaart (pdf) ↓</a></div>
           </div>
-        </a>
+        </div>
       </div>
     </section>
   </main>
