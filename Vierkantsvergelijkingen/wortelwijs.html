@@ -508,7 +508,13 @@ function pickOpts(correct, mis, keyFn, n = 3) {
 }
 const pairKey = v => v.map(rKey).slice().sort().join(',');
 
-function stepABC(E, pts, cNote, revealPar = true) {
+// breukvorm: alle getallen zijn de verwachte coëfficiënten gedeeld door één en hetzelfde geheel getal n (breuken laten staan i.p.v. noemervrij maken)
+function fracForm(vals, exp) {
+  const i0 = exp.findIndex(r => r.n !== 0); if (i0 < 0 || !vals.every(v => v)) return null;
+  const k = rDiv(vals[i0], exp[i0]); if (!k || k.n !== 1 || k.d < 2) return null;   // k = 1/n met n >= 2
+  return vals.every((v, i) => rEq(v, rMul(exp[i], k))) ? k : null;
+}
+function stepABC(E, pts, cNote, revealPar = true, fracOK = false) {
   const exp = [E.a, E.b, E.c], line = `a = ${rStr(E.a)}, b = ${rStr(E.b)}, c = ${rStr(E.c)}`;
   const opts = pickOpts(exp, abcMis(E), v => v.map(rKey).join(','));
   const fmt = v => v.map((r, i) => `${'abc'[i]} = ${rHTML(r)}`).join(', ');
@@ -518,7 +524,8 @@ function stepABC(E, pts, cNote, revealPar = true) {
     mode: 'typen', fields: ['a', 'b', 'c'], pts, exp,
     options: () => opts.map(o => ({ h: fmt(o.v) })),
     check(vals) {
-      const ok = vals.every((v, i) => rEq(v, exp[i]));
+      const ok = vals.every((v, i) => rEq(v, exp[i])), k = ok || !fracOK ? null : fracForm(vals, exp);   // k: juist in breukvorm
+      if (k) return { ok: true, pts, head: `Juist: jij gaf ${fmt(vals)}. Dat klopt: je liet de breuken staan. Vermenigvuldig je elk lid met ${k.d}, dan krijg je ${line}.`, why: why(), lines: [`${fmt(vals)}  (elk lid × ${k.d}: ${line})`], reveal: () => reveal(revealPar ? { par: true, c: true } : { c: true }) };
       return { ok, pts: ok ? pts : 0, head: ok ? `Juist: ${line}.` : `Fout: jij gaf ${fmt(vals)}.`, why: ok ? why() : abcExplain(E, vals), lines: [line], reveal: () => reveal(revealPar ? { par: true, c: true } : { c: true }) };
     },
     choose(i) {
@@ -667,7 +674,7 @@ const L1 = [
 function qL1(it) {
   const E = { a: it.a, b: it.b, c: it.c }, sol = solve(E), std = polyHTML(E);
   const wrong = pick(it.wrong, 3);
-  const q = { it, E, sol, given: it.given, steps: [stepStandard({ ...it, std, wrong }), stepABC(E, 5, q => `De parabool met functievoorschrift f(x) = ${polyHTML(q)} snijdt de y-as in c = ${rStr(q.c)}: het groene punt in de tekening.`)], si: 0, work: [], answer: () => `${it.given} ${AR} ${std} = 0, met a = ${rStr(E.a)}, b = ${rStr(E.b)}, c = ${rStr(E.c)}` };
+  const q = { it, E, sol, given: it.given, steps: [stepStandard({ ...it, std, wrong }), stepABC(E, 5, q => `De parabool met functievoorschrift f(x) = ${polyHTML(q)} snijdt de y-as in c = ${rStr(q.c)}: het groene punt in de tekening.`, true, it.type === 'D')], si: 0, work: [], answer: () => `${it.given} ${AR} ${std} = 0, met a = ${rStr(E.a)}, b = ${rStr(E.b)}, c = ${rStr(E.c)}` };
   return q;
 }
 function genL1() {   // 10 vragen: twee per type, geschud
