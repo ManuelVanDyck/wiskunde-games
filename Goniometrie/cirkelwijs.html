@@ -40,7 +40,7 @@
   .top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; flex-wrap:wrap; }
   .top .name { font-weight:700; }
   .top .name small { color:var(--mute); font-weight:500; margin-left:8px; }
-  .grid { display:grid; grid-template-columns: 1fr; gap:8px; }
+  .grid { display:flex; flex-direction:column; gap:8px; } .side { order:-1; }   /* gestapeld: vraag, uitleg en knoppen boven de cirkel */
   .stage { background:#fff; border:1px solid var(--lijn); border-radius:16px; padding:4px; }
   .q { background:var(--creme); border-radius:14px; padding:12px 14px; font-size:1.02rem; line-height:1.4; }
   .q b { font-size:1.35rem; }
@@ -55,7 +55,8 @@
   @media (max-width: 859px) { body.choice svg, body.l4.choice svg { max-height: max(200px, calc(100vh - 470px)); } }   /* keuzevraag: knoppen moeten onder de figuur passen */
   @media (min-width: 860px) {
     .wrap { max-width: 940px; }
-    .grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; align-items: center; }
+    .grid { display:grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; align-items: center; }
+    .side { order:0; }
     svg, body.l4 svg { max-height: calc(100vh - 210px); }
   }
   .stats { display:flex; gap:16px; font-size:.9rem; color:var(--mute); margin:8px 2px 0; }
@@ -771,7 +772,7 @@ function next() {
   setPrompt(q); setChoiceMode(q);
   hint(q.hint || 'Tik op de cirkel om te antwoorden.');
   if (q.setup) q.setup();
-  ensureVisible(fbEl.querySelector('.opts'));
+  ensureVisible(fbEl.querySelector('.opts') || qEl);
   startTimer();
 }
 function setPrompt(q) { qEl.innerHTML = q.prompt + (q.sub ? `<span class="h">${q.sub}</span>` : ''); }
@@ -789,7 +790,7 @@ function resolve(res, q) {
     S.firstPts += pts; S.score += pts; $('score').textContent = S.score;
     setPrompt(q); setChoiceMode(q);
     fbEl.className = 'fb ' + (res.cls || 'ok'); fbEl.innerHTML = `<b>${res.partial}</b>` + optsHTML(q);
-    ensureVisible(q.free ? fbEl.querySelector('.opts') : svg);   // tikstap: terug naar de cirkel
+    ensureVisible(q.free ? fbEl.querySelector('.opts') : qEl);   // tikstap: terug naar de vraag (de cirkel staat eronder)
     startTimer();
     return;
   }
