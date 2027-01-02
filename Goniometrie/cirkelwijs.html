@@ -52,6 +52,7 @@
   .tbar i { display:block; height:100%; width:100%; background:var(--oranje); }
   svg { width:100%; height:auto; max-height: max(280px, calc(100vh - 370px)); display:block; touch-action: manipulation; user-select:none; -webkit-user-select:none; cursor:crosshair; }
   body.l4 svg { max-height: max(220px, calc(100vh - 515px)); }
+  @media (max-width: 859px) { body.choice svg, body.l4.choice svg { max-height: max(200px, calc(100vh - 470px)); } }   /* keuzevraag: knoppen moeten onder de figuur passen */
   @media (min-width: 860px) {
     .wrap { max-width: 940px; }
     .grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; align-items: center; }
@@ -767,12 +768,15 @@ function next() {
   S.answered = false; S.firstPts = 0; clearLayers();
   nextBtn.classList.remove('show'); nextBtn.textContent = S.idx === NQ - 1 ? 'Resultaat' : 'Volgende';
   $('idx').textContent = S.idx + 1; $('score').textContent = S.score; $('streak').textContent = S.streak;
-  setPrompt(q);
+  setPrompt(q); setChoiceMode(q);
   hint(q.hint || 'Tik op de cirkel om te antwoorden.');
   if (q.setup) q.setup();
+  ensureVisible(fbEl.querySelector('.opts'));
   startTimer();
 }
 function setPrompt(q) { qEl.innerHTML = q.prompt + (q.sub ? `<span class="h">${q.sub}</span>` : ''); }
+function setChoiceMode(q) { document.body.classList.toggle('choice', !!(q && q.options && q.options())); }   // true bij een stap met keuzeknoppen
+function ensureVisible(el) { if (!el) return; const r = el.getBoundingClientRect(); if (r.bottom > innerHeight - 6 || r.top < 6) el.scrollIntoView({ block: 'nearest' }); }   // in de gestapelde lay-out: knoppen (of de figuur) in beeld scrollen
 function optsHTML(q) {   // keuzevraag: knoppen A/B/C onder de uitleg
   const o = q && q.options ? q.options() : null;
   return o ? `<div class="opts">${o.map((c, i) => `<button type="button" class="opt" data-i="${i}"><span class="k">${'ABC'[i]}</span><span>${c.h}</span></button>`).join('')}</div>` : '';
@@ -783,8 +787,9 @@ function resolve(res, q) {
   if (res.partial) {   // tussenstap: punten bijtellen, volgende stap tonen
     const pts = res.pts !== undefined ? res.pts : (res.dd <= 1 ? 5 : 4);
     S.firstPts += pts; S.score += pts; $('score').textContent = S.score;
-    setPrompt(q);
+    setPrompt(q); setChoiceMode(q);
     fbEl.className = 'fb ' + (res.cls || 'ok'); fbEl.innerHTML = `<b>${res.partial}</b>` + optsHTML(q);
+    ensureVisible(q.free ? fbEl.querySelector('.opts') : svg);   // tikstap: terug naar de cirkel
     startTimer();
     return;
   }
@@ -812,6 +817,7 @@ function finish(res, q) {
   if (q.reveal) q.reveal();
   fbEl.className = 'fb ' + cls; fbEl.innerHTML = `<b>${head}</b><div class="why">${q.why()}</div>`;
   nextBtn.classList.add('show');
+  ensureVisible(nextBtn);
 }
 function showEnd() {
   stopTimer();
